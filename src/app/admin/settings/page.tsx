@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useToast } from "@/components/ui/Toast";
 import { formatPrice } from "@/lib/utils";
+import { apiFetch } from "@/lib/api";
 import styles from "../admin.module.css";
 
 interface StoreSettingsForm {
@@ -33,7 +34,7 @@ export default function AdminSettingsPage() {
   const { showToast } = useToast();
 
   useEffect(() => {
-    fetch("/api/settings")
+    apiFetch("/api/settings")
       .then((res) => res.json())
       .then((data) => {
         if (data.success) setForm(data.data);
@@ -60,7 +61,7 @@ export default function AdminSettingsPage() {
 
     setSaving(true);
     try {
-      const res = await fetch("/api/settings", {
+      const res = await apiFetch("/api/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

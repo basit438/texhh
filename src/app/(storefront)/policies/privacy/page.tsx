@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import PolicyLayout, { Todo } from "../PolicyLayout";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy",
   description:
     "What personal data TechChasers collects, why, who it is shared with, and how to have it deleted.",
-};
+  path: '/policies/privacy',
+});
 
 export default function PrivacyPage() {
   return (

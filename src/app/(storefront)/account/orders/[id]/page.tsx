@@ -7,6 +7,7 @@ import Badge from "@/components/ui/Badge";
 import LoadingState from "@/components/ui/LoadingState";
 import { formatDateTime, formatPrice } from "@/lib/utils";
 import { isAllowedImageSource } from "@/lib/image";
+import { apiFetch } from "@/lib/api";
 import type { IOrder } from "@/types";
 import styles from "./page.module.css";
 
@@ -40,7 +41,7 @@ export default function OrderDetailPage({ params }: PageProps) {
   const [cancelError, setCancelError] = useState("");
 
   useEffect(() => {
-    fetch(`/api/orders/${id}`)
+    apiFetch(`/api/orders/${id}`)
       .then((res) => res.json())
       .then((data) => {
         if (data.success) setOrder(data.data);
@@ -99,7 +100,7 @@ export default function OrderDetailPage({ params }: PageProps) {
     setCancelling(true);
     setCancelError("");
     try {
-      const response = await fetch(`/api/orders/${id}`, {
+      const response = await apiFetch(`/api/orders/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "cancel" }),

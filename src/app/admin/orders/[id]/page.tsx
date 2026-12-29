@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import Badge from "@/components/ui/Badge";
 import { useToast } from "@/components/ui/Toast";
+import { apiFetch } from "@/lib/api";
 import { formatDateTime, formatPrice } from "@/lib/utils";
 import type { IOrder, IUser } from "@/types";
 import styles from "../../admin.module.css";
@@ -69,7 +70,7 @@ export default function AdminOrderDetailPage({ params }: PageProps) {
   };
 
   useEffect(() => {
-    fetch(`/api/orders/${id}`)
+    apiFetch(`/api/orders/${id}`)
       .then((res) => res.json())
       .then((data) => {
         if (data.success) hydrate(data.data);
@@ -88,7 +89,7 @@ export default function AdminOrderDetailPage({ params }: PageProps) {
     }
     setUpdating(true);
     try {
-      const res = await fetch(`/api/orders/${id}`, {
+      const res = await apiFetch(`/api/orders/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ [field]: value }),
@@ -111,7 +112,7 @@ export default function AdminOrderDetailPage({ params }: PageProps) {
     if (!order) return;
     setUpdating(true);
     try {
-      const res = await fetch(`/api/orders/${id}`, {
+      const res = await apiFetch(`/api/orders/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

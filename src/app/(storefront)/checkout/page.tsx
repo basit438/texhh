@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCartStore } from "@/store/cartStore";
+import { apiFetch } from "@/lib/api";
 import { useCartValidation } from "@/hooks/useCartValidation";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/Toast";
@@ -168,7 +169,7 @@ export default function CheckoutPage() {
       return;
     }
 
-    const res = await fetch("/api/payment/razorpay", {
+    const res = await apiFetch("/api/payment/razorpay", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -203,7 +204,7 @@ export default function CheckoutPage() {
       theme: { color: "#155EEF" },
       handler: async (response: RazorpayResponse) => {
         try {
-          const verifyRes = await fetch("/api/payment/razorpay/verify", {
+          const verifyRes = await apiFetch("/api/payment/razorpay/verify", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ orderId, ...response }),
@@ -272,7 +273,7 @@ export default function CheckoutPage() {
     }
 
     try {
-      const res = await fetch("/api/orders", {
+      const res = await apiFetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

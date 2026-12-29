@@ -8,6 +8,7 @@ import Badge from "@/components/ui/Badge";
 import { useAuth } from "@/context/AuthContext";
 import { formatDate, formatPrice } from "@/lib/utils";
 import { isAllowedImageSource } from "@/lib/image";
+import { apiFetch } from "@/lib/api";
 import type { IAddress, IOrder } from "@/types";
 import styles from "./page.module.css";
 
@@ -64,7 +65,7 @@ export default function AccountPage() {
   const loadOrders = useCallback(async () => {
     setLoadState("loading");
     try {
-      const res = await fetch(`/api/orders?limit=${ORDER_FETCH_LIMIT}`);
+      const res = await apiFetch(`/api/orders?limit=${ORDER_FETCH_LIMIT}`);
       const data = await res.json();
       if (!res.ok || !data?.success) throw new Error(data?.error || "Request failed");
       const list: IOrder[] = Array.isArray(data.data) ? data.data : [];
@@ -86,7 +87,7 @@ export default function AccountPage() {
   useEffect(() => {
     if (!isAuthenticated) return;
     let active = true;
-    fetch("/api/auth/me")
+    apiFetch("/api/auth/me")
       .then((res) => res.json())
       .then((data) => {
         if (active && data?.success) setProfile(data.data as Profile);

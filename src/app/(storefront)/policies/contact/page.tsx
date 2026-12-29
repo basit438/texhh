@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import PolicyLayout, { Todo, policyStyles as styles } from "../PolicyLayout";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contact",
   description:
     "Reach the TechChasers team about an order, a return, or a product question.",
-};
+  path: '/policies/contact',
+});
 
 export default function ContactPage() {
   return (

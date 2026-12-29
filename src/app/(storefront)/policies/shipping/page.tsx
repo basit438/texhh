@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import PolicyLayout, { Todo } from "../PolicyLayout";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Shipping Policy",
   description:
     "Dispatch times, delivery estimates, shipping charges, and what happens if a parcel is damaged or lost.",
-};
+  path: '/policies/shipping',
+});
 
 export default function ShippingPolicyPage() {
   return (

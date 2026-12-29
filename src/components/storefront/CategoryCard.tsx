@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { optimizeImageUrl } from "@/lib/image";
 import styles from "./CategoryCard.module.css";
 
 interface CategoryCardProps {
@@ -23,11 +24,13 @@ export default function CategoryCard({
     >
       <div className={styles.imageWrap}>
         <Image
-          src={image || "/placeholder.svg"}
+          src={optimizeImageUrl(image || "/placeholder.svg")}
           alt={name}
           fill
           sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 22vw"
           className={styles.image}
+          loading="lazy"
+          decoding="async"
         />
       </div>
       <div className={styles.info}>

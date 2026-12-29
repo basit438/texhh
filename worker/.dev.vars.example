@@ -1,0 +1,80 @@
+# Cloudflare Worker secrets and local variables.
+#
+# `wrangler dev` reads this file. It is gitignored — never commit it.
+# Generate it from the root `.env` with:
+#
+#   npx tsx scripts/sync-worker-dev-vars.ts
+#
+# For production, every secret below must be set once with:
+#
+#   cd worker
+#   npx wrangler secret put JWT_SECRET
+#
+# (and so on for each key). Plain, non-secret values may also live in the
+# `vars` block of `worker/wrangler.jsonc`; secrets must not.
+
+# --- Required: no Worker route works without these -------------------------
+
+# Signs session JWTs. Must match JWT_SECRET in the Pages frontend environment.
+# Dev: any long random string. Production: `openssl rand -base64 48`.
+JWT_SECRET=
+
+# Shared secret that authenticates the scheduled pending-order sweeper.
+# Dev: any random string. Production: a fresh `openssl rand -base64 32`.
+# Rotating this only invalidates cron callers, not customer sessions.
+CRON_SECRET=
+
+# --- Session and rate limiting (Upstash Redis) -----------------------------
+
+# Shared rate-limit store. Without these the Worker falls back to per-isolate
+# memory, which silently stops limiting once Cloudflare scales past one isolate.
+UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
+
+# --- Product images (Cloudinary) -------------------------------------------
+
+# Product image upload, listing and deletion. The API secret is server-only.
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+
+# --- Payments (Razorpay) ---------------------------------------------------
+
+# Dev: rzp_test_* keys plus a webhook secret from the Razorpay test webhook.
+# Production: rzp_live_* keys. `RAZORPAY_KEY_ID` must equal the frontend's
+# NEXT_PUBLIC_RAZORPAY_KEY_ID, or checkout opens against the wrong account.
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+
+# Verifies the `X-Razorpay-Signature` header. Regenerate it in the Razorpay
+# dashboard when switching from test to live mode.
+RAZORPAY_WEBHOOK_SECRET=
+
+# --- Transactional email (Resend) ------------------------------------------
+
+# Verification MUST be disabled locally: emails would otherwise reach real
+# customers from a test order. Use a Resend test sender in dev.
+RESEND_API_KEY=
+
+# Dev example: "TechChasers <onboarding@resend.dev>"
+# Production: a sender on a domain verified in the Resend dashboard.
+RESEND_FROM="TechChasers <orders@your-verified-domain.com>"
+RESEND_REPLY_TO=support@your-verified-domain.com
+RESEND_ORDER_NOTIFICATION_EMAIL=owner@your-verified-domain.com
+
+# --- CORS and links --------------------------------------------------------
+
+# Public storefront origin. Used for canonical links and email CTAs.
+# Dev: http://localhost:3000. Production: the final custom domain.
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+
+# Comma-separated origins allowed to call the Worker. Must include the
+# storefront and any admin origin; no trailing slash, no wildcards in
+# production. Dev example: http://localhost:3000
+ALLOWED_ORIGINS=http://localhost:3000
+
+# --- Runtime ---------------------------------------------------------------
+
+# `development` in this file. Set to `production` in `worker/wrangler.jsonc`
+# `vars` so `wrangler dev --remote` and deploys behave correctly.
+ENVIRONMENT=development

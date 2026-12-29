@@ -4,9 +4,19 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:worker": "npm --prefix worker run dev",
     "build": "next build",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:deploy": "opennextjs-cloudflare build && wrangler deploy",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit && npm --prefix worker run typecheck",
+    "worker:typecheck": "npm --prefix worker run typecheck",
+    "worker:deploy": "npm --prefix worker run deploy",
+    "db:migrate:local": "npm --prefix worker run db:migrate:local",
+    "db:migrate:remote": "npm --prefix worker run db:migrate:remote",
+    "migrate:mongo-to-d1": "tsx --env-file=.env scripts/migrate-mongo-to-d1.ts",
+    "sync:worker-env": "tsx scripts/sync-worker-dev-vars.ts",
     "import-products": "tsx --env-file=.env scripts/import-products.ts",
     "download-product-images": "tsx scripts/download-product-images.ts",
     "upload-product-images": "tsx --env-file=.env scripts/upload-product-images.ts",
@@ -22,7 +32,7 @@
     "jose": "^6.2.6",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.7.1",
-    "next": "16.2.9",
+    "next": "^16.5.1",
     "razorpay": "^2.9.6",
     "react": "19.2.4",
     "react-dom": "19.2.4",
@@ -31,14 +41,16 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.0",
     "@types/bcryptjs": "^2.4.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.9",
+    "eslint-config-next": "^16.5.1",
     "tsx": "^4.22.4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.173.1"
   }
 }

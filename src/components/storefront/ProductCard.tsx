@@ -7,6 +7,7 @@ import { IProduct } from "@/types";
 import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/components/ui/Toast";
 import { formatPrice, getDiscountPercentage, getProductSignalRail } from "@/lib/utils";
+import { optimizeImageUrl } from "@/lib/image";
 import styles from "./ProductCard.module.css";
 
 export { getProductSignalRail };
@@ -60,11 +61,13 @@ export default function ProductCard({ product, discoveryOnly = false }: ProductC
       >
         <div className={styles.imageWrap}>
           <Image
-            src={product.images[0] || "/placeholder.svg"}
+            src={optimizeImageUrl(product.images[0] || "/placeholder.svg")}
             alt={product.name}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             className={styles.image}
+            loading="lazy"
+            decoding="async"
           />
           {isOnSale && (
             <span className={styles.badgeSale}>

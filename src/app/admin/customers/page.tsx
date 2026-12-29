@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import DataTable, { Column } from "@/components/admin/DataTable";
 import Pagination from "@/components/ui/Pagination";
 import Badge from "@/components/ui/Badge";
+import { apiFetch } from "@/lib/api";
 import { formatDate, formatPrice } from "@/lib/utils";
 import styles from "../admin.module.css";
 
@@ -40,7 +41,7 @@ export default function AdminCustomersPage() {
     if (search.trim()) params.set("search", search.trim());
     setLoading(true);
     const timeout = setTimeout(() => {
-      fetch(`/api/admin/customers?${params.toString()}`)
+      apiFetch(`/api/admin/customers?${params.toString()}`)
         .then((res) => res.json())
         .then((data) => {
           setCustomers(data.data || []);

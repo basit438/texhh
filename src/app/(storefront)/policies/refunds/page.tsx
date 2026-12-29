@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import PolicyLayout, { Todo } from "../PolicyLayout";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Refund & Cancellation Policy",
   description:
     "How to cancel an order, when a return is accepted, and how long a refund takes.",
-};
+  path: '/policies/refunds',
+});
 
 export default function RefundPolicyPage() {
   return (

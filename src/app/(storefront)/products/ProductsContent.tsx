@@ -6,6 +6,7 @@ import Link from "next/link";
 import ProductCard from "@/components/storefront/ProductCard";
 import Pagination from "@/components/ui/Pagination";
 import StatusNotice from "@/components/ui/StatusNotice";
+import { apiUrl } from "@/lib/api";
 import type { IProduct, ICategory } from "@/types";
 import styles from "./products.module.css";
 
@@ -61,7 +62,7 @@ export default function ProductsContent() {
   const drawerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    fetch("/api/categories")
+    fetch(apiUrl("/api/categories"))
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data?.data)) setCategories(data.data);
@@ -89,7 +90,7 @@ export default function ProductsContent() {
     setLoading(true);
     setHasError(false);
 
-    fetch(`/api/products?${params.toString()}`)
+    fetch(apiUrl(`/api/products?${params.toString()}`))
       .then((res) => {
         if (!res.ok) throw new Error("Failed to load");
         return res.json();

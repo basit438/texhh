@@ -5,6 +5,7 @@ import Image from "next/image";
 import DataTable, { Column } from "@/components/admin/DataTable";
 import Modal from "@/components/ui/Modal";
 import ImageUploader from "@/components/admin/ImageUploader";
+import { apiFetch } from "@/lib/api";
 import { useToast } from "@/components/ui/Toast";
 import type { ICategory } from "@/types";
 import styles from "../admin.module.css";
@@ -23,7 +24,7 @@ export default function AdminCategoriesPage() {
 
   const fetchCategories = () => {
     setLoading(true);
-    fetch("/api/categories")
+    apiFetch("/api/categories")
       .then((res) => res.json())
       .then((data) => setCategories(data.data || []))
       .catch(() => {})
@@ -65,7 +66,7 @@ export default function AdminCategoriesPage() {
       const url = editing
         ? `/api/categories/${editing._id}`
         : "/api/categories";
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method: editing ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, description, image }),
@@ -89,7 +90,7 @@ export default function AdminCategoriesPage() {
     if (!deleting) return;
     setSubmitting(true);
     try {
-      const res = await fetch(`/api/categories/${deleting._id}`, {
+      const res = await apiFetch(`/api/categories/${deleting._id}`, {
         method: "DELETE",
       });
       if (res.ok) {

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import PolicyLayout, { Todo } from "../PolicyLayout";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Terms of Service",
   description:
     "The terms that govern buying from TechChasers: orders, pricing, payment, delivery, and liability.",
-};
+  path: '/policies/terms',
+});
 
 export default function TermsPage() {
   return (

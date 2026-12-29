@@ -1,0 +1,40 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "techchasers-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-04-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "techchasers-db",
+      "database_id": "4857f45e-5a39-4fcb-836a-d8016a3803fc",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "api.techchasers.in",
+      "custom_domain": true
+    },
+    {
+      "pattern": "techchasers.in/api/*",
+      "zone_name": "techchasers.in"
+    },
+    {
+      "pattern": "www.techchasers.in/api/*",
+      "zone_name": "techchasers.in"
+    }
+  ],
+  "triggers": {
+    "crons": ["0 3 * * *"]
+  },
+  "vars": {
+    "ENVIRONMENT": "production",
+    "NEXT_PUBLIC_APP_URL": "https://techchasers.in",
+    "ALLOWED_ORIGINS": "https://techchasers.in,https://www.techchasers.in,https://techchasers-web.societyforcode-basit438.workers.dev"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

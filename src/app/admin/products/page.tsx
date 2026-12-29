@@ -9,6 +9,7 @@ import Badge from "@/components/ui/Badge";
 import Modal from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { formatPrice } from "@/lib/utils";
+import { apiFetch } from "@/lib/api";
 import type { IProduct, ICategory } from "@/types";
 import styles from "../admin.module.css";
 
@@ -35,7 +36,7 @@ export default function AdminProductsPage() {
     params.set("isActive", "all");
     if (search) params.set("search", search);
     if (categoryFilter) params.set("category", categoryFilter);
-    fetch(`/api/products?${params.toString()}`)
+    apiFetch(`/api/products?${params.toString()}`)
       .then((res) => res.json())
       .then((data) => {
         setProducts(data.data || []);
@@ -47,7 +48,7 @@ export default function AdminProductsPage() {
   };
 
   useEffect(() => {
-    fetch("/api/categories")
+    apiFetch("/api/categories")
       .then((res) => res.json())
       .then((data) => setCategories(data.data || []))
       .catch(() => {});
@@ -68,7 +69,7 @@ export default function AdminProductsPage() {
     if (!deleting) return;
     setIsDeleting(true);
     try {
-      const res = await fetch(`/api/products/${deleting._id}`, {
+      const res = await apiFetch(`/api/products/${deleting._id}`, {
         method: "DELETE",
       });
       if (res.ok) {

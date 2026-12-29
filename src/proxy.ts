@@ -4,18 +4,22 @@ import { jwtVerify } from 'jose';
 
 const TOKEN_NAME = 'techchasers_token';
 
-const secretKey = process.env.JWT_SECRET
-  ? new TextEncoder().encode(process.env.JWT_SECRET)
-  : null;
-
 interface TokenClaims {
   userId?: string;
   role?: 'admin' | 'customer';
 }
 
+// Read lazily: on Cloudflare the environment is bound per request, so a module-scope
+// read can capture `undefined` and lock every admin out of the console.
+function getSecretKey(): Uint8Array | null {
+  const secret = process.env.JWT_SECRET;
+  return secret ? new TextEncoder().encode(secret) : null;
+}
+
 // Verify the JWT signature at the edge (jose works in the edge runtime;
 // jsonwebtoken does not). Returns the claims only if the signature is valid.
 async function getVerifiedClaims(token: string): Promise<TokenClaims | null> {
+  const secretKey = getSecretKey();
   if (!secretKey) return null;
   try {
     const { payload } = await jwtVerify(token, secretKey);

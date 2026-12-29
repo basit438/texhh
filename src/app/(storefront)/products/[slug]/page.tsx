@@ -7,7 +7,9 @@ import ProductCard from "@/components/storefront/ProductCard";
 import LoadingState from "@/components/ui/LoadingState";
 import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/components/ui/Toast";
+import { apiUrl } from "@/lib/api";
 import { formatPrice, getDiscountPercentage, getProductSignalRail } from "@/lib/utils";
+import { optimizeImageUrl } from "@/lib/image";
 import type { IProduct, ICategory } from "@/types";
 import styles from "./productDetail.module.css";
 
@@ -31,7 +33,7 @@ export default function ProductDetailPage({ params }: PageProps) {
 
   useEffect(() => {
     setLoading(true);
-    fetch(`/api/products/${slug}`)
+    fetch(apiUrl(`/api/products/${slug}`))
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.data) {
@@ -42,7 +44,7 @@ export default function ProductDetailPage({ params }: PageProps) {
               ? data.data.category
               : (data.data.category as ICategory)?._id;
           if (categoryId) {
-            fetch(`/api/products?category=${categoryId}&limit=4`)
+            fetch(apiUrl(`/api/products?category=${categoryId}&limit=4`))
               .then((r) => r.json())
               .then((rel) => {
                 setRelated(
@@ -163,7 +165,10 @@ export default function ProductDetailPage({ params }: PageProps) {
         <div className={styles.stage}>
           {/* Left Column: Gallery */}
           <div className={styles.galleryCol}>
-            <ProductGallery images={product.images} alt={product.name} />
+            <ProductGallery
+              images={product.images.map((src) => optimizeImageUrl(src))}
+              alt={product.name}
+            />
           </div>
 
           {/* Right Column: Sticky Purchase Details */}

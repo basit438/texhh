@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useToast } from "@/components/ui/Toast";
 import { formatPrice } from "@/lib/utils";
+import { apiFetch } from "@/lib/api";
 import type { IProduct } from "@/types";
 import styles from "./page.module.css";
 
@@ -32,9 +33,9 @@ export default function AdminHomepagePage() {
   useEffect(() => {
     let cancelled = false;
     Promise.all([
-      fetch("/api/settings").then((res) => res.json()),
-      fetch("/api/products?limit=100&sort=name").then((res) => res.json()),
-      fetch("/api/products?featured=true&limit=100&sort=-createdAt").then((res) => res.json()),
+      apiFetch("/api/settings").then((res) => res.json()),
+      apiFetch("/api/products?limit=100&sort=name").then((res) => res.json()),
+      apiFetch("/api/products?featured=true&limit=100&sort=-createdAt").then((res) => res.json()),
     ])
       .then(([settingsResponse, productsResponse, legacyResponse]) => {
         if (cancelled) return;
@@ -96,7 +97,7 @@ export default function AdminHomepagePage() {
   const save = async () => {
     setSaving(true);
     try {
-      const response = await fetch("/api/settings", {
+      const response = await apiFetch("/api/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

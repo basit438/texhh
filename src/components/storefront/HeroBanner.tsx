@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { formatPrice } from "@/lib/utils";
+import { optimizeImageUrl } from "@/lib/image";
 import type { IProduct } from "@/types";
 import styles from "./HeroBanner.module.css";
 
@@ -65,12 +66,14 @@ export default function HeroBanner({ product }: HeroBannerProps) {
           <div className={styles.media}>
             {heroImage ? (
               <Image
-                src={heroImage}
+                src={optimizeImageUrl(heroImage)}
                 alt={product.name}
                 fill
                 sizes="(max-width: 900px) 92vw, 60vw"
                 className={styles.image}
                 priority
+                fetchPriority="high"
+                loading="eager"
               />
             ) : (
               <span className={styles.imageFallback}>{product.brand || "TechChasers"}</span>

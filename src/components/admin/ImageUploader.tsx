@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useCallback } from 'react';
 import Image from 'next/image';
+import { apiFetch } from '@/lib/api';
 import styles from './ImageUploader.module.css';
 
 interface ImageUploaderProps {
@@ -31,7 +32,7 @@ export default function ImageUploader({ images, onChange, maxImages = 20 }: Imag
         const formData = new FormData();
         formData.append('file', file);
 
-        const res = await fetch('/api/upload', {
+        const res = await apiFetch('/api/upload', {
           method: 'POST',
           body: formData,
         });

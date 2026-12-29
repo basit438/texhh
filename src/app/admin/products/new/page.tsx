@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import ProductForm, { ProductFormData } from "@/components/admin/ProductForm";
 import { useToast } from "@/components/ui/Toast";
+import { apiFetch } from "@/lib/api";
 import styles from "../../admin.module.css";
 
 export default function NewProductPage() {
@@ -28,7 +29,7 @@ export default function NewProductPage() {
         shortDescription: data.shortDescription || `${data.name} - premium electronics`,
         description: data.description || `${data.name} - high quality product from ${data.brand || "leading brand"}.`,
       };
-      const res = await fetch("/api/products", {
+      const res = await apiFetch("/api/products", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

@@ -6,6 +6,7 @@ import Link from "next/link";
 import SearchBar from "@/components/storefront/SearchBar";
 import ProductCard from "@/components/storefront/ProductCard";
 import { ProductGridLoading } from "../products/ProductsContent";
+import { apiUrl } from "@/lib/api";
 import StatusNotice from "@/components/ui/StatusNotice";
 import type { IProduct } from "@/types";
 import styles from "./page.module.css";
@@ -26,7 +27,7 @@ export default function SearchContent() {
     setLoading(true);
     setHasError(false);
 
-    fetch(`/api/products?search=${encodeURIComponent(query.trim())}&limit=24`)
+    fetch(apiUrl(`/api/products?search=${encodeURIComponent(query.trim())}&limit=24`))
       .then((res) => {
         if (!res.ok) throw new Error("Search failed");
         return res.json();
