@@ -137,13 +137,22 @@ export default function CheckoutPage() {
     if (!shipping.street.trim()) errs.street = "Street address is required";
     if (!shipping.city.trim()) errs.city = "City is required";
     if (!shipping.state.trim()) errs.state = "State is required";
-    if (!shipping.zipCode.trim()) errs.zipCode = "Postal code is required";
+    const zipClean = shipping.zipCode.trim();
+    if (!zipClean) {
+      errs.zipCode = "Postal code is required";
+    } else if (shipping.country === "IN" && !/^\d{6}$/.test(zipClean)) {
+      errs.zipCode = "Enter a valid 6-digit Indian PIN code";
+    }
     const phoneClean = shipping.phone.replace(/\D/g, "");
     if (!phoneClean || phoneClean.length < 10) {
       errs.phone = "Valid 10-digit mobile number required";
     }
     setErrors(errs);
-    return Object.keys(errs).length === 0;
+    const ok = Object.keys(errs).length === 0;
+    if (!ok) {
+      showToast("Please complete all highlighted delivery details.", "warning");
+    }
+    return ok;
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {

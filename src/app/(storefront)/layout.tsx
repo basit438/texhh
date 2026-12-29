@@ -1,5 +1,6 @@
 import Header from "@/components/storefront/Header";
 import Footer from "@/components/storefront/Footer";
+import RouteErrorBoundary from "@/components/ui/RouteErrorBoundary";
 
 export default function StorefrontLayout({
   children,
@@ -9,7 +10,9 @@ export default function StorefrontLayout({
   return (
     <>
       <Header />
-      <main className="storefront-main">{children}</main>
+      <main className="storefront-main">
+        <RouteErrorBoundary>{children}</RouteErrorBoundary>
+      </main>
       <Footer />
     </>
   );

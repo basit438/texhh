@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import FocusMode from "@/components/ui/FocusMode";
 import { useCartStore } from "@/store/cartStore";
 import { useAuth } from "@/context/AuthContext";
-import { apiUrl, readListResponse } from "@/lib/api";
+import { cachedApiRequest } from "@/lib/api";
 import CartFocus from "./CartFocus";
 import SearchBar from "./SearchBar";
 import styles from "./Header.module.css";
@@ -33,10 +33,17 @@ export default function Header() {
 
   useEffect(() => {
     setHasMounted(true);
-    fetch(apiUrl("/api/categories"))
-      .then(readListResponse)
-      .then(({ data }) => setCategories(data))
-      .catch(() => {});
+    let active = true;
+    cachedApiRequest<{ data?: NavCategory[] }>("/api/categories", {
+      ttlMs: 5 * 60_000,
+    }).then((result) => {
+      if (active && result.ok && Array.isArray(result.value.data)) {
+        setCategories(result.value.data);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   function openPanel(name: Panel, trigger: HTMLButtonElement) {

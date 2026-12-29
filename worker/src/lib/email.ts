@@ -201,14 +201,19 @@ async function customerFor(
   return user ? { name: user.name, email: user.email } : null;
 }
 
+export interface SendEmailResult {
+  sent: boolean;
+  error?: string;
+}
+
 /**
  * Sends email without ever breaking checkout or order-management operations.
  */
-export async function sendEmail(env: Env, payload: EmailPayload): Promise<boolean> {
+export async function sendEmailDetailed(env: Env, payload: EmailPayload): Promise<SendEmailResult> {
   const config = configuredMail(env);
   if (!config) {
     console.warn('Email skipped: set RESEND_API_KEY and RESEND_FROM');
-    return false;
+    return { sent: false, error: 'Email service is not configured' };
   }
 
   try {
@@ -232,15 +237,50 @@ export async function sendEmail(env: Env, payload: EmailPayload): Promise<boolea
 
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as { message?: string } | null;
-      console.error('Resend email failed:', body?.message || `HTTP ${response.status}`);
-      return false;
+      const reason = body?.message || `HTTP ${response.status}`;
+      console.error('Resend email failed:', reason);
+      return { sent: false, error: reason };
     }
 
-    return true;
+    return { sent: true };
   } catch (error) {
     console.error('Resend email failed:', error);
-    return false;
+    return {
+      sent: false,
+      error: error instanceof Error ? error.message : 'Email delivery error',
+    };
   }
+}
+
+export async function sendEmail(env: Env, payload: EmailPayload): Promise<boolean> {
+  const result = await sendEmailDetailed(env, payload);
+  return result.sent;
+}
+
+export async function sendVerificationEmail(
+  env: Env,
+  user: { _id?: string; id?: string; name: string; email: string },
+  token: string,
+): Promise<SendEmailResult> {
+  const verifyUrl = `${getStoreUrl(env)}/auth/verify-email?token=${encodeURIComponent(token)}`;
+  const firstName = user.name.trim().split(/\s+/)[0] || 'there';
+
+  return sendEmailDetailed(env, {
+    to: user.email,
+    subject: `Verify your ${STORE_NAME} email address`,
+    idempotencyKey: await eventKey('verify-email', `${user.email}:${token.slice(0, 16)}`),
+    text: `Hi ${firstName},\n\nThanks for signing up at ${STORE_NAME}. Please verify your email address by opening this link (valid for 24 hours):\n\n${verifyUrl}\n\nIf you did not create an account, you can safely ignore this email.`,
+    html: emailLayout(
+      `Verify your ${STORE_NAME} email address`,
+      `
+      <h1 style="font-size:26px;letter-spacing:-.5px;margin:0 0 12px;">Verify your email, ${escapeHtml(firstName)}.</h1>
+      <p style="font-size:16px;line-height:1.55;margin:0 0 16px;color:#333;">Thanks for creating a ${STORE_NAME} account. Click the button below to verify your email address and activate your account.</p>
+      <p style="margin:24px 0;"><a href="${escapeHtml(verifyUrl)}" style="display:inline-block;background:#171717;color:#fff;text-decoration:none;padding:13px 22px;font-weight:700;font-size:14px;border-radius:999px;">Verify email address</a></p>
+      <p style="font-size:13px;line-height:1.55;margin:20px 0 0;color:#666;">This link expires in 24 hours. If the button does not work, paste this URL into your browser:<br><a href="${escapeHtml(verifyUrl)}" style="color:#171717;word-break:break-all;">${escapeHtml(verifyUrl)}</a></p>
+      <p style="font-size:12px;line-height:1.5;margin:18px 0 0;color:#888;">If you didn&rsquo;t sign up for ${STORE_NAME}, you can safely ignore this email.</p>`,
+    ),
+    tags: [{ name: 'category', value: 'email_verification' }],
+  });
 }
 
 export async function sendWelcomeEmail(

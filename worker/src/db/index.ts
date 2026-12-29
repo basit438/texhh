@@ -66,6 +66,7 @@ export function serializeUser(row: UserRow, options?: { includePasswordHash?: bo
     name: row.name,
     email: row.email,
     role: row.role,
+    emailVerified: Boolean(row.emailVerified),
     phone: row.phone ?? undefined,
     addresses: row.addresses ?? [],
     createdAt: row.createdAt,

@@ -6,9 +6,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Badge from "@/components/ui/Badge";
 import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/components/ui/Toast";
 import { formatDate, formatPrice } from "@/lib/utils";
 import { isAllowedImageSource } from "@/lib/image";
-import { apiFetch } from "@/lib/api";
+import { apiRequest } from "@/lib/api";
 import type { IAddress, IOrder } from "@/types";
 import styles from "./page.module.css";
 
@@ -49,11 +50,12 @@ const ORDER_FETCH_LIMIT = 100;
 export default function AccountPage() {
   const router = useRouter();
   const { user, logout, isLoading, isAuthenticated } = useAuth();
+  const { showToast } = useToast();
 
   const [orders, setOrders] = useState<IOrder[]>([]);
   const [orderTotal, setOrderTotal] = useState(0);
   const [loadState, setLoadState] = useState<LoadState>("loading");
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const profile: Profile | null = user;
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
   useEffect(() => {
@@ -64,42 +66,36 @@ export default function AccountPage() {
 
   const loadOrders = useCallback(async () => {
     setLoadState("loading");
-    try {
-      const res = await apiFetch(`/api/orders?limit=${ORDER_FETCH_LIMIT}`);
-      const data = await res.json();
-      if (!res.ok || !data?.success) throw new Error(data?.error || "Request failed");
-      const list: IOrder[] = Array.isArray(data.data) ? data.data : [];
-      setOrders(list);
-      setOrderTotal(
-        typeof data.pagination?.total === "number" ? data.pagination.total : list.length
-      );
-      setLoadState("ready");
-    } catch {
+    const result = await apiRequest<{
+      success: boolean;
+      data?: IOrder[];
+      pagination?: { total?: number };
+    }>(`/api/orders?limit=${ORDER_FETCH_LIMIT}`, { method: "GET" });
+
+    if (!result.ok) {
       setLoadState("error");
+      showToast(result.error.message || "Could not load your orders.", "error");
+      return;
     }
-  }, []);
+
+    const list: IOrder[] = Array.isArray(result.value.data) ? result.value.data : [];
+    setOrders(list);
+    setOrderTotal(
+      typeof result.value.pagination?.total === "number"
+        ? result.value.pagination.total
+        : list.length,
+    );
+    setLoadState("ready");
+  }, [showToast]);
 
   useEffect(() => {
     if (!isAuthenticated) return;
     loadOrders();
   }, [isAuthenticated, loadOrders]);
 
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    let active = true;
-    apiFetch("/api/auth/me")
-      .then((res) => res.json())
-      .then((data) => {
-        if (active && data?.success) setProfile(data.data as Profile);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [isAuthenticated]);
-
   const handleLogout = async () => {
     await logout();
+    showToast("You have been signed out.", "info");
     router.push("/");
     router.refresh();
   };

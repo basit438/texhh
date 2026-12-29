@@ -27,6 +27,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     ref
   ) => {
     const inputId = id || label?.toLowerCase().replace(/\s+/g, "-");
+    const errorId = inputId ? `${inputId}-error` : undefined;
     const isPassword = type === "password";
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
@@ -44,6 +45,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <input
             ref={ref}
             id={inputId}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error && errorId ? errorId : undefined}
             className={[
               styles.input,
               error ? styles.inputError : "",
@@ -70,7 +73,11 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             </button>
           )}
         </div>
-        {error && <span className={styles.errorMessage}>{error}</span>}
+        {error && (
+          <span id={errorId} role="alert" className={styles.errorMessage}>
+            {error}
+          </span>
+        )}
       </div>
     );
   }

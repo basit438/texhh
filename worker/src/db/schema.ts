@@ -84,10 +84,17 @@ export const users = sqliteTable(
     role: text('role').$type<UserRole>().notNull().default('customer'),
     phone: text('phone'),
     addresses: text('addresses', { mode: 'json' }).$type<Address[]>().notNull(),
+    emailVerified: integer('email_verified', { mode: 'boolean' }).notNull().default(false),
+    emailVerifiedAt: text('email_verified_at'),
+    verificationTokenHash: text('verification_token_hash'),
+    verificationExpiresAt: text('verification_expires_at'),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
   },
-  (table) => [uniqueIndex('users_email_unique').on(table.email)],
+  (table) => [
+    uniqueIndex('users_email_unique').on(table.email),
+    index('users_verification_token_idx').on(table.verificationTokenHash),
+  ],
 );
 
 export const categories = sqliteTable(

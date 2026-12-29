@@ -7,7 +7,7 @@ import ProductCard from "@/components/storefront/ProductCard";
 import FocusMode from "@/components/ui/FocusMode";
 import Pagination from "@/components/ui/Pagination";
 import StatusNotice from "@/components/ui/StatusNotice";
-import { apiUrl } from "@/lib/api";
+import { cachedApiRequest } from "@/lib/api";
 import { formatPrice } from "@/lib/utils";
 import type { IProduct, ICategory, PaginatedResponse } from "@/types";
 import styles from "./products.module.css";
@@ -176,12 +176,16 @@ export default function ProductsContent() {
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
-    const controller = new AbortController();
-    fetch(apiUrl("/api/categories"), { signal: controller.signal })
-      .then(res => res.json())
-      .then(data => setCategories(Array.isArray(data?.data) ? data.data : []))
-      .catch(() => { if (!controller.signal.aborted) setCategories([]); });
-    return () => controller.abort();
+    let active = true;
+    cachedApiRequest<{ data?: ICategory[] }>("/api/categories", {
+      ttlMs: 5 * 60_000,
+    }).then((res) => {
+      if (!active) return;
+      setCategories(res.ok && Array.isArray(res.value.data) ? res.value.data : []);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Only forward storefront filters. The API resolves both category slugs and IDs.
@@ -189,32 +193,30 @@ export default function ProductsContent() {
   for (const [key, value] of Object.entries({ ...filters, search })) {
     if (value) params.set(key, value);
   }
-  const url = apiUrl(`/api/products?${params}`);
+  const productsPath = `/api/products?${params}`;
 
   useEffect(() => {
-    const controller = new AbortController();
-    fetch(url, { signal: controller.signal })
-      .then(res => {
-        if (!res.ok) throw new Error("Failed to load");
-        return res.json();
-      })
-      .then((response: PaginatedResponse<IProduct>) => {
-        if (controller.signal.aborted) return;
-        if (!response.success || !Array.isArray(response.data) || !response.pagination) {
-          throw new Error("Invalid product list");
-        }
-        const lastPage = Math.max(1, response.pagination.totalPages);
-        if (page > lastPage) {
-          router.replace(catalogHref(query, { page: String(lastPage) }));
-          return;
-        }
-        setResult({ query, response });
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setResult({ query, response: null });
-      });
-    return () => controller.abort();
-  }, [url, page, query, router, retry]);
+    let active = true;
+    cachedApiRequest<PaginatedResponse<IProduct>>(productsPath, {
+      ttlMs: 60_000,
+      force: retry > 0,
+    }).then((res) => {
+      if (!active) return;
+      if (!res.ok || !Array.isArray(res.value.data) || !res.value.pagination) {
+        setResult({ query, response: null });
+        return;
+      }
+      const lastPage = Math.max(1, res.value.pagination.totalPages);
+      if (page > lastPage) {
+        router.replace(catalogHref(query, { page: String(lastPage) }));
+        return;
+      }
+      setResult({ query, response: res.value });
+    });
+    return () => {
+      active = false;
+    };
+  }, [productsPath, page, query, router, retry]);
 
   const response = result?.query === query ? result.response : undefined;
   const products = response?.data || [];

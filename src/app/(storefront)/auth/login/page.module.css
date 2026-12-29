@@ -120,6 +120,103 @@
   cursor: not-allowed;
 }
 
+.secondaryBtn {
+  width: 100%;
+  min-height: 46px;
+  background-color: transparent;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: var(--text-sm);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.secondaryBtn:hover:not(:disabled) {
+  background-color: var(--color-bg-soft);
+}
+
+.strengthWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: calc(-1 * var(--space-2));
+}
+
+.strengthBars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.strengthBar {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-border);
+  transition: background-color var(--transition-fast);
+}
+
+.strength1 {
+  background-color: var(--color-error);
+}
+
+.strength2 {
+  background-color: #d97706;
+}
+
+.strength3 {
+  background-color: #0284c7;
+}
+
+.strength4 {
+  background-color: var(--color-success);
+}
+
+.strengthLabel {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.verifyBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-4);
+}
+
+.verifyIcon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-soft);
+  color: var(--color-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.emailHighlight {
+  color: var(--color-ink);
+  word-break: break-all;
+}
+
+.verifyHint {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.verifyActions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
 .footer {
   text-align: center;
   font-size: var(--text-xs);

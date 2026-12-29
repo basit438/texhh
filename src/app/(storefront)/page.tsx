@@ -111,9 +111,7 @@ export default async function HomePage() {
                   key={cat._id}
                   name={cat.name}
                   slug={cat.slug}
-                  image={cat.image || popularProducts.find(({ category }) =>
-                    (typeof category === "string" ? category : category?._id) === cat._id
-                  )?.images[0] || "/placeholder.svg"}
+                  image={cat.image || "/placeholder.svg"}
                   productCount={cat.productCount}
                 />
               ))}

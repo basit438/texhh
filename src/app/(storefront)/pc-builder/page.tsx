@@ -8,7 +8,7 @@ import { useToast } from "@/components/ui/Toast";
 import LoadingState from "@/components/ui/LoadingState";
 import { evaluatePcCompatibility } from "@/lib/pcCompatibility";
 import StatusNotice from "@/components/ui/StatusNotice";
-import { apiUrl, readListResponse } from "@/lib/api";
+import { cachedApiRequest } from "@/lib/api";
 import { formatPrice } from "@/lib/utils";
 import type { IPCBuild, IPCComponent, PCComponentType } from "@/types";
 import styles from "./page.module.css";
@@ -79,17 +79,19 @@ export default function PCBuilderPage() {
   useEffect(() => {
     let mounted = true;
     setLoading(true);
-    fetch(apiUrl(`/api/pc-components?type=${currentStep}&limit=50`))
-      .then(readListResponse)
-      .then((data) => {
-        if (!mounted) return;
+    cachedApiRequest<{ data?: IPCComponent[] }>(
+      `/api/pc-components?type=${currentStep}&limit=50`,
+      { ttlMs: 3 * 60_000, force: retry > 0 },
+    ).then((result) => {
+      if (!mounted) return;
+      if (result.ok && Array.isArray(result.value.data)) {
         setFailed(false);
-        setComponents(data.data);
-      })
-      .catch(() => { if (mounted) setFailed(true); })
-      .finally(() => {
-        if (mounted) setLoading(false);
-      });
+        setComponents(result.value.data);
+      } else {
+        setFailed(true);
+      }
+      setLoading(false);
+    });
     return () => {
       mounted = false;
     };

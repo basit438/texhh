@@ -41,6 +41,10 @@
   border-left-color: var(--color-error);
 }
 
+.warning {
+  border-left-color: #d97706;
+}
+
 .info {
   border-left-color: var(--color-accent);
 }
@@ -60,6 +64,10 @@
 
 .errorIcon {
   color: var(--color-error);
+}
+
+.warningIcon {
+  color: #d97706;
 }
 
 .infoIcon {

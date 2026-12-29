@@ -4,6 +4,7 @@ export interface IUser {
   email: string;
   passwordHash: string;
   role: 'admin' | 'customer';
+  emailVerified?: boolean;
   phone?: string;
   addresses: IAddress[];
   createdAt: Date;
