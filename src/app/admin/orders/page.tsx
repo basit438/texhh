@@ -5,6 +5,7 @@ import Link from "next/link";
 import DataTable, { Column } from "@/components/admin/DataTable";
 import Pagination from "@/components/ui/Pagination";
 import Badge from "@/components/ui/Badge";
+import { apiFetch } from "@/lib/api";
 import { formatDate, formatPrice } from "@/lib/utils";
 import type { IOrder, IUser } from "@/types";
 import styles from "../admin.module.css";
@@ -44,7 +45,7 @@ export default function AdminOrdersPage() {
     if (search.trim()) params.set("search", search.trim());
     setLoading(true);
     const timeout = setTimeout(() => {
-      fetch(`/api/orders?${params.toString()}`)
+      apiFetch(`/api/orders?${params.toString()}`)
         .then((res) => res.json())
         .then((data) => {
           setOrders(data.data || []);

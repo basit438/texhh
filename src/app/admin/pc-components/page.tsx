@@ -7,6 +7,7 @@ import Modal from "@/components/ui/Modal";
 import ImageUploader from "@/components/admin/ImageUploader";
 import { useToast } from "@/components/ui/Toast";
 import { formatPrice } from "@/lib/utils";
+import { apiFetch } from "@/lib/api";
 import type { IPCComponent, PCComponentType } from "@/types";
 import styles from "../admin.module.css";
 
@@ -57,7 +58,7 @@ export default function AdminPCComponentsPage() {
     const params = new URLSearchParams();
     params.set("limit", "200");
     if (typeFilter) params.set("type", typeFilter);
-    fetch(`/api/pc-components?${params.toString()}`)
+    apiFetch(`/api/pc-components?${params.toString()}`)
       .then((res) => res.json())
       .then((data) => setComponents(data.data || []))
       .catch(() => {})
@@ -126,7 +127,7 @@ export default function AdminPCComponentsPage() {
       const url = editing
         ? `/api/pc-components/${editing._id}`
         : "/api/pc-components";
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method: editing ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -150,7 +151,7 @@ export default function AdminPCComponentsPage() {
     if (!deleting) return;
     setSubmitting(true);
     try {
-      const res = await fetch(`/api/pc-components/${deleting._id}`, {
+      const res = await apiFetch(`/api/pc-components/${deleting._id}`, {
         method: "DELETE",
       });
       if (res.ok) {

@@ -4,6 +4,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { apiUrl } from "@/lib/api";
 import { formatPrice } from "@/lib/utils";
 import type { IProduct } from "@/types";
 import styles from "./SearchBar.module.css";
@@ -54,7 +55,7 @@ export default function SearchBar({
       abortRef.current = controller;
 
       fetch(
-        `/api/products?search=${encodeURIComponent(q)}&limit=${MAX_SUGGESTIONS}`,
+        apiUrl(`/api/products?search=${encodeURIComponent(q)}&limit=${MAX_SUGGESTIONS}`),
         { signal: controller.signal }
       )
         .then((res) => {

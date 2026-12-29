@@ -6,6 +6,7 @@ import StatsCard from "@/components/admin/StatsCard";
 import DataTable, { Column } from "@/components/admin/DataTable";
 import Badge from "@/components/ui/Badge";
 import LoadingState from "@/components/ui/LoadingState";
+import { apiFetch } from "@/lib/api";
 import { formatDate, formatPrice } from "@/lib/utils";
 import type { IOrder, IUser } from "@/types";
 import styles from "./admin.module.css";
@@ -43,7 +44,7 @@ export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/api/admin/stats")
+    apiFetch("/api/admin/stats")
       .then((res) => res.json())
       .then((data) => {
         if (data.success) setStats(data.data);

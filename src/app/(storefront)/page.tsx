@@ -1,103 +1,84 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import HeroBanner from "@/components/storefront/HeroBanner";
 import ProductCard from "@/components/storefront/ProductCard";
 import CategoryCard from "@/components/storefront/CategoryCard";
-import dbConnect from "@/lib/db";
-import Product from "@/models/Product";
-import Category from "@/models/Category";
-import PCComponent from "@/models/PCComponent";
-import { getSettings } from "@/lib/settings";
+import { apiUrl } from "@/lib/api";
+import { DEFAULT_SETTINGS, type StoreSettings } from "@/lib/storeSettings";
 import { formatPrice } from "@/lib/utils";
+import { SITE_URL } from "@/lib/seo";
 import type { IProduct, ICategory } from "@/types";
 import styles from "./page.module.css";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 60;
 
-/** A small number of image-led destinations, not an exhaustive taxonomy. */
-const MAX_HOME_CATEGORIES = 6;
+const HOME_TITLE = "TechChasers — Precision Electronics & PC Parts";
+const HOME_DESCRIPTION =
+  "Shop premium electronics, flagship smartphones, laptops, and custom PC parts at TechChasers, with compatibility-checked PC builds and fast delivery across India.";
 
-async function getHomeData() {
+export const metadata: Metadata = {
+  title: {
+    absolute: HOME_TITLE,
+  },
+  description: HOME_DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    url: SITE_URL,
+    siteName: "TechChasers",
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+  },
+};
+
+interface HomeData {
+  heroProduct: IProduct | null;
+  popularProducts: IProduct[];
+  categories: (ICategory & { productCount: number })[];
+  componentCount: number;
+  settings: StoreSettings;
+}
+
+const EMPTY_HOME: HomeData = {
+  heroProduct: null,
+  popularProducts: [],
+  categories: [],
+  componentCount: 0,
+  settings: DEFAULT_SETTINGS,
+};
+
+/**
+ * The API owns the homepage composition (hero pick, curated collection, category
+ * counts), so this is one request rather than five queries. A build or deploy
+ * where the Worker is unreachable renders the empty state instead of failing.
+ */
+async function getHomeData(): Promise<HomeData> {
   try {
-    await dbConnect();
-    const settings = await getSettings();
+    const res = await fetch(apiUrl("/api/storefront/home"), {
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return EMPTY_HOME;
 
-    const selectionIds = [
-      ...(settings.heroProductId ? [settings.heroProductId] : []),
-      ...settings.homeFeaturedProductIds,
-    ];
-
-    const [selectedRaw, legacyFeaturedRaw, categoriesRaw, recentProductsRaw, componentCount] =
-      await Promise.all([
-        selectionIds.length > 0
-          ? Product.find({ _id: { $in: selectionIds }, isActive: true })
-              .populate("category", "name slug")
-              .lean()
-          : Promise.resolve([]),
-        !settings.homeFeatureSelectionConfigured
-          ? Product.find({ isActive: true, featured: true })
-              .populate("category", "name slug")
-              .sort({ createdAt: -1 })
-              .limit(8)
-              .lean()
-          : Promise.resolve([]),
-        Category.find({ isActive: true }).limit(MAX_HOME_CATEGORIES).lean(),
-        Product.find({ isActive: true })
-          .populate("category", "name slug")
-          .sort({ createdAt: -1 })
-          .limit(8)
-          .lean(),
-        PCComponent.countDocuments({ isActive: true }),
-      ]);
-
-    const categoryIds = categoriesRaw.map((c) => c._id);
-    const counts = await Promise.all(
-      categoryIds.map((id) => Product.countDocuments({ category: id, isActive: true }))
-    );
-    const categories = categoriesRaw.map((c, i) => ({
-      ...c,
-      productCount: counts[i],
-    }));
-
-    const selected = JSON.parse(JSON.stringify(selectedRaw)) as IProduct[];
-    const selectedById = new Map(selected.map((product) => [product._id, product]));
-    const heroProduct = settings.heroProductId
-      ? selectedById.get(settings.heroProductId) ?? null
-      : null;
-    const popularProducts = settings.homeFeaturedProductIds
-      .map((id) => selectedById.get(id))
-      .filter((product): product is IProduct => Boolean(product));
-    const legacyFeatured = JSON.parse(JSON.stringify(legacyFeaturedRaw)) as IProduct[];
-    const recentProducts = JSON.parse(JSON.stringify(recentProductsRaw)) as IProduct[];
+    const body = await res.json();
+    const payload = (body?.data ?? body) as Partial<HomeData> | null;
+    if (!payload) return EMPTY_HOME;
 
     return {
-      heroProduct: settings.homeFeatureSelectionConfigured
-        ? heroProduct
-        : legacyFeatured[0] ?? recentProducts[0] ?? null,
-      popularProducts: settings.homeFeatureSelectionConfigured
-        ? popularProducts
-        : legacyFeatured.slice(0, 8).length > 0
-        ? legacyFeatured.slice(0, 8)
-        : recentProducts.slice(0, 8),
-      categories: JSON.parse(JSON.stringify(categories)) as (ICategory & {
-        productCount: number;
-      })[],
-      componentCount,
-      settings,
+      heroProduct: payload.heroProduct ?? null,
+      popularProducts: payload.popularProducts ?? [],
+      categories: payload.categories ?? [],
+      componentCount: payload.componentCount ?? 0,
+      settings: { ...DEFAULT_SETTINGS, ...(payload.settings ?? {}) },
     };
   } catch {
-    return {
-      heroProduct: null,
-      popularProducts: [],
-      categories: [],
-      componentCount: 0,
-      settings: {
-        freeShippingThreshold: 5000,
-        shippingBannerText: "Free express shipping on orders over ₹5,000",
-        codEnabled: true,
-        codMaxOrderAmount: 25000,
-      },
-    };
+    return EMPTY_HOME;
   }
 }
 

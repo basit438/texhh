@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import ImageUploader from './ImageUploader';
+import { apiFetch } from '@/lib/api';
 import styles from './ProductForm.module.css';
 import type { ICategory } from '@/types';
 
@@ -54,7 +55,7 @@ export default function ProductForm({ initialData, onSubmit, isSubmitting = fals
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    fetch('/api/categories')
+    apiFetch('/api/categories')
       .then((res) => res.json())
       .then((data) => {
         if (data.data) setCategories(data.data);

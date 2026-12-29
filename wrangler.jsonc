@@ -1,0 +1,55 @@
+// Cloudflare deployment for the storefront (Next.js via @opennextjs/cloudflare).
+//
+// The backend API is a separate Worker — see `worker/` and its own wrangler
+// config. This file only describes the frontend Worker.
+//
+// Before the first deploy:
+//   1. npm i -D @opennextjs/cloudflare wrangler
+//   2. set `API_URL` below (or `npx wrangler secret put API_URL`) to the API
+//      Worker's URL, and set NEXT_PUBLIC_API_URL at build time only if the
+//      browser must call the API cross-origin. Leaving NEXT_PUBLIC_API_URL unset
+//      keeps the browser on same-origin `/api/...`, proxied by `functions/`.
+//   3. npx opennextjs-cloudflare build && npx wrangler deploy
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "techchasers-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-05-05",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Server-side fetches resolve their base URL from API_URL. There is no safe
+  // default in production, so set it per environment:
+  //   "vars": { "API_URL": "https://techchasers-api.<account>.workers.dev" }
+  // or `npx wrangler secret put API_URL`.
+  "routes": [
+    {
+      "pattern": "techchasers.in/*",
+      "zone_name": "techchasers.in"
+    },
+    {
+      "pattern": "www.techchasers.in/*",
+      "zone_name": "techchasers.in"
+    }
+  ],
+  "vars": {
+    "API_URL": "https://api.techchasers.in",
+    "NEXT_PUBLIC_APP_URL": "https://techchasers.in"
+  },
+  // Self-reference lets the incremental cache and revalidation call back into
+  // this Worker once a real cache binding is configured in open-next.config.ts.
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "techchasers-web"
+    }
+  ],
+  "triggers": {
+    "crons": []
+  },
+  "observability": {
+    "enabled": true
+  }
+}

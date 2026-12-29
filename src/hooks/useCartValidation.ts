@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useCartStore } from '@/store/cartStore';
+import { apiFetch } from '@/lib/api';
 import { DEFAULT_SETTINGS, type StoreSettings } from '@/lib/storeSettings';
 import type { OrderTotals } from '@/lib/pricing';
 
@@ -62,7 +63,7 @@ export function useCartValidation(): CartValidation {
 
     setIsValidating(true);
     try {
-      const res = await fetch('/api/cart/validate', {
+      const res = await apiFetch('/api/cart/validate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

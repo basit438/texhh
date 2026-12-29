@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCartStore } from "@/store/cartStore";
 import { useAuth } from "@/context/AuthContext";
+import { apiUrl } from "@/lib/api";
 import SearchBar from "./SearchBar";
 import styles from "./Header.module.css";
 
@@ -56,7 +57,7 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
-    fetch("/api/categories")
+    fetch(apiUrl("/api/categories"))
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data?.data)) setCategories(data.data);

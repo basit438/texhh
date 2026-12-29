@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import ProductForm, { ProductFormData } from "@/components/admin/ProductForm";
 import { useToast } from "@/components/ui/Toast";
+import { apiFetch } from "@/lib/api";
 import type { IProduct, ICategory } from "@/types";
 import styles from "../../admin.module.css";
 
@@ -21,7 +22,7 @@ export default function EditProductPage({ params }: PageProps) {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    fetch(`/api/products/${id}`)
+    apiFetch(`/api/products/${id}`)
       .then((res) => res.json())
       .then((data) => {
         if (data.success) setProduct(data.data);
@@ -44,7 +45,7 @@ export default function EditProductPage({ params }: PageProps) {
         stock: Number(data.stock),
         comparePrice: data.comparePrice ? Number(data.comparePrice) : null,
       };
-      const res = await fetch(`/api/products/${id}`, {
+      const res = await apiFetch(`/api/products/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

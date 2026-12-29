@@ -7,6 +7,7 @@ import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/components/ui/Toast";
 import LoadingState from "@/components/ui/LoadingState";
 import { evaluatePcCompatibility } from "@/lib/pcCompatibility";
+import { apiUrl } from "@/lib/api";
 import { formatPrice } from "@/lib/utils";
 import type { IPCBuild, IPCComponent, PCComponentType } from "@/types";
 import styles from "./page.module.css";
@@ -75,7 +76,7 @@ export default function PCBuilderPage() {
   useEffect(() => {
     let mounted = true;
     setLoading(true);
-    fetch(`/api/pc-components?type=${currentStep}&limit=50`)
+    fetch(apiUrl(`/api/pc-components?type=${currentStep}&limit=50`))
       .then((res) => res.json())
       .then((data) => {
         if (!mounted) return;
