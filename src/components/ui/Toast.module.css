@@ -9,6 +9,10 @@
   pointer-events: none;
 }
 
+:global(body):has(:global(#main-header)) .toastContainer {
+  top: var(--sticky-offset);
+}
+
 .toast {
   display: flex;
   align-items: center;

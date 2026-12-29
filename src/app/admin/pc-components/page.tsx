@@ -2,12 +2,13 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
+import StatusNotice from "@/components/ui/StatusNotice";
 import DataTable, { Column } from "@/components/admin/DataTable";
 import Modal from "@/components/ui/Modal";
 import ImageUploader from "@/components/admin/ImageUploader";
 import { useToast } from "@/components/ui/Toast";
 import { formatPrice } from "@/lib/utils";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, readListResponse } from "@/lib/api";
 import type { IPCComponent, PCComponentType } from "@/types";
 import styles from "../admin.module.css";
 
@@ -44,6 +45,7 @@ const emptyForm: FormState = {
 
 export default function AdminPCComponentsPage() {
   const [components, setComponents] = useState<IPCComponent[]>([]);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [typeFilter, setTypeFilter] = useState<PCComponentType | "">("");
   const [creating, setCreating] = useState(false);
@@ -59,9 +61,10 @@ export default function AdminPCComponentsPage() {
     params.set("limit", "200");
     if (typeFilter) params.set("type", typeFilter);
     apiFetch(`/api/pc-components?${params.toString()}`)
-      .then((res) => res.json())
+      .then(readListResponse)
       .then((data) => setComponents(data.data || []))
-      .catch(() => {})
+      .then(() => setFailed(false))
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   };
 
@@ -252,19 +255,7 @@ export default function AdminPCComponentsPage() {
   return (
     <>
       <header className={styles.pageHeader}>
-        <div>
-          <div className={styles.pageHeaderEyebrowRow}>
-            <span className={styles.pageHeaderEyebrowLine} />
-            <span className={styles.pageHeaderEyebrow}>
-              Catalogue / PC Builder
-            </span>
-          </div>
-          <h1 className={styles.pageTitle}>PC components</h1>
-          <p className={styles.pageSubtitle}>
-            CPUs, GPUs, RAM, storage, motherboards, PSUs, cases, coolers —
-            everything the PC Builder pulls from.
-          </p>
-        </div>
+        <h1 className={styles.pageTitle}>PC components</h1>
         <button className={styles.primaryBtn} onClick={openCreate}>
           New component
         </button>
@@ -273,6 +264,7 @@ export default function AdminPCComponentsPage() {
       <div className={styles.toolbar}>
         <select
           className={styles.filterSelect}
+          aria-label="Filter by component type"
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value as PCComponentType | "")}
         >
@@ -285,7 +277,11 @@ export default function AdminPCComponentsPage() {
         </select>
       </div>
 
-      {loading ? (
+      {failed && !loading ? (
+        <StatusNotice variant="error" action={{ label: "Try again", onClick: () => window.location.reload() }}>
+          Couldn’t load PC components.
+        </StatusNotice>
+      ) : loading ? (
         <div className={styles.loading}>Loading components…</div>
       ) : (
         <DataTable

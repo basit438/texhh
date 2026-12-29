@@ -1,226 +1,184 @@
 "use client";
 
-import React, { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { apiUrl } from "@/lib/api";
+import { apiUrl, readListResponse } from "@/lib/api";
 import { formatPrice } from "@/lib/utils";
 import type { IProduct } from "@/types";
 import styles from "./SearchBar.module.css";
 
 interface SearchBarProps {
-  initialQuery?: string;
-  placeholder?: string;
   autoFocus?: boolean;
-  variant?: "default" | "header";
+  onClose?: () => void;
 }
 
-const DEBOUNCE_MS = 220;
-const MIN_CHARS = 2;
-const MAX_SUGGESTIONS = 6;
+const MAX_SUGGESTIONS = 4;
 
-export default function SearchBar({
-  initialQuery = "",
-  placeholder = "Search products, brands, categories...",
-  autoFocus = false,
-  variant = "default",
-}: SearchBarProps) {
-  const [query, setQuery] = useState(initialQuery);
-  const [results, setResults] = useState<IProduct[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [open, setOpen] = useState(false);
+export default function SearchBar({ autoFocus, onClose }: SearchBarProps) {
+  const [query, setQuery] = useState("");
+  const [suggestions, setSuggestions] = useState<IProduct[] | "loading" | "error">("loading");
   const [activeIndex, setActiveIndex] = useState(-1);
-
+  const [dismissed, setDismissed] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const listId = useId();
   const router = useRouter();
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const abortRef = useRef<AbortController | null>(null);
-  const suggestionsId = useId();
+  const term = query.trim();
+  const showResults = !dismissed && term.length > 0;
+  const results = showResults && Array.isArray(suggestions) ? suggestions : [];
+  const activeId = results[activeIndex] ? `${listId}-${activeIndex}` : undefined;
+  const searchHref = `/products?search=${encodeURIComponent(term)}`;
 
-  // Debounced fetch of suggestions as the user types.
   useEffect(() => {
-    const q = query.trim();
-    if (q.length < MIN_CHARS) {
-      abortRef.current?.abort();
-      setResults([]);
-      setLoading(false);
-      setActiveIndex(-1);
-      return;
-    }
-
-    setLoading(true);
+    if (!showResults || term.length < 2) return;
+    const controller = new AbortController();
+    const { signal } = controller;
     const timer = setTimeout(() => {
-      abortRef.current?.abort();
-      const controller = new AbortController();
-      abortRef.current = controller;
-
-      fetch(
-        apiUrl(`/api/products?search=${encodeURIComponent(q)}&limit=${MAX_SUGGESTIONS}`),
-        { signal: controller.signal }
-      )
-        .then((res) => {
-          if (!res.ok) throw new Error("Search request failed");
-          return res.json();
+      fetch(apiUrl(`/api/products?search=${encodeURIComponent(term)}&limit=${MAX_SUGGESTIONS}`), { signal })
+        .then(readListResponse)
+        .then(({ data }) => {
+          if (!signal.aborted) setSuggestions(data.slice(0, MAX_SUGGESTIONS));
         })
-        .then((data) => {
-          setResults(data.data || []);
-          setActiveIndex(-1);
-        })
-        .catch((err) => {
-          if (err?.name !== "AbortError") setResults([]);
-        })
-        .finally(() => {
-          if (abortRef.current === controller) setLoading(false);
+        .catch(() => {
+          if (!signal.aborted) setSuggestions("error");
         });
-    }, DEBOUNCE_MS);
+    }, 200);
 
     return () => {
       clearTimeout(timer);
+      controller.abort();
     };
-  }, [query]);
+  }, [term, showResults]);
 
-  useEffect(() => () => abortRef.current?.abort(), []);
-
-  // Close on outside click.
   useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      if (!wrapperRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
-  }, []);
+    if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
+  }, [activeId]);
 
-  const goToSearch = (q: string) => {
-    const trimmed = q.trim();
-    if (!trimmed) return;
-    setOpen(false);
-    router.push(`/products?search=${encodeURIComponent(trimmed)}`);
-  };
+  function updateQuery(value: string) {
+    if (value.trim() !== term) setSuggestions("loading");
+    setQuery(value);
+    setDismissed(false);
+    setActiveIndex(-1);
+  }
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // If a suggestion is highlighted, open it; otherwise run the full search.
-    if (activeIndex >= 0 && results[activeIndex]) {
-      setOpen(false);
-      router.push(`/products/${results[activeIndex].slug}`);
-    } else {
-      goToSearch(query);
-    }
-  };
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (!term) return;
+    const product = results[activeIndex];
+    onClose?.();
+    router.push(product ? `/products/${product.slug}` : searchHref);
+  }
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    // Escape always dismisses the surface, including the no-result state.
-    if (e.key === "Escape") {
-      setOpen(false);
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      if (onClose) onClose();
+      else {
+        setDismissed(true);
+        setActiveIndex(-1);
+      }
       return;
     }
-    if (!open || results.length === 0) return;
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setActiveIndex((i) => (i + 1) % results.length);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setActiveIndex((i) => (i <= 0 ? results.length - 1 : i - 1));
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    if (dismissed) setDismissed(false);
+    if (!results.length) return;
+    event.preventDefault();
+    if (event.key === "ArrowDown") {
+      setActiveIndex(i => (i + 1) % results.length);
+    } else {
+      setActiveIndex(i => (i <= 0 ? results.length - 1 : i - 1));
     }
-  };
+  }
 
-  const showDropdown = open && query.trim().length >= MIN_CHARS;
+  let status = "";
+  if (showResults) {
+    if (term.length < 2) status = "Type one more character for suggestions.";
+    else if (suggestions === "loading") status = "Searching…";
+    else if (suggestions === "error") status = "Suggestions unavailable. Try the full search.";
+    else if (!results.length) status = "No matches. Try another product or brand.";
+    else status = `${results.length} ${results.length === 1 ? "suggestion" : "suggestions"} available.`;
+  }
 
   return (
-    <div
-      className={`${styles.wrapper} ${variant === "header" ? styles.headerVariant : ""}`}
-      ref={wrapperRef}
-    >
-      <form
-        className={styles.form}
-        onSubmit={handleSubmit}
-        role="search"
-        autoComplete="off"
-      >
-        <svg
-          className={styles.icon}
-          width="18"
-          height="18"
-          viewBox="0 0 18 18"
-          fill="none"
-        >
-          <circle cx="8" cy="8" r="5.5" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M12 12l4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
+    <form role="search" className={styles.form} onSubmit={handleSubmit} autoComplete="off">
+      <div className={styles.field}>
         <input
+          ref={input}
           className={styles.input}
-          type="search"
-          placeholder={placeholder}
+          type="text"
+          enterKeyHint="search"
+          placeholder={onClose ? "Search products" : "Product or brand"}
           value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setOpen(true);
-          }}
-          onFocus={() => setOpen(true)}
+          onChange={event => updateQuery(event.target.value)}
+          onFocus={() => setDismissed(false)}
           onKeyDown={handleKeyDown}
           autoFocus={autoFocus}
-          aria-label="Search"
-          aria-expanded={showDropdown}
+          aria-label="Search products"
+          aria-expanded={results.length > 0}
           role="combobox"
-          aria-controls={suggestionsId}
+          aria-controls={results.length ? listId : undefined}
+          aria-activedescendant={activeId}
           aria-autocomplete="list"
+          spellCheck={false}
         />
-        <button className={styles.submitBtn} type="submit" aria-label="Submit search">
-          <svg className={styles.submitIcon} width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
-            <path d="m16.25 16.25 4.25 4.25" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-          <span className={styles.submitLabel}>Search</span>
-        </button>
-      </form>
+        {query && (
+          <button
+            className={styles.clear}
+            type="button"
+            aria-label="Clear search"
+            onClick={() => {
+              updateQuery("");
+              input.current?.focus();
+            }}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 5l14 14M19 5 5 19" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </button>
+        )}
+      </div>
 
-      {showDropdown && (
-        <div className={styles.dropdown} id={suggestionsId} role="listbox">
-          {loading && results.length === 0 ? (
-            <div className={styles.dropdownStatus}>Searching…</div>
-          ) : results.length === 0 ? (
-            <div className={styles.dropdownStatus}>
-              No matches for “{query.trim()}”
-            </div>
-          ) : (
-            <>
-              {results.map((p, i) => (
-                <Link
-                  key={p._id}
-                  href={`/products/${p.slug}`}
-                  className={`${styles.item} ${i === activeIndex ? styles.itemActive : ""}`}
-                  role="option"
-                  aria-selected={i === activeIndex}
-                  onClick={() => setOpen(false)}
-                  onMouseEnter={() => setActiveIndex(i)}
-                >
-                  <span className={styles.thumb}>
-                    <Image
-                      src={p.images?.[0] || "/placeholder.svg"}
-                      alt={p.name}
-                      fill
-                      sizes="44px"
-                      className={styles.thumbImg}
-                    />
-                  </span>
-                  <span className={styles.itemBody}>
-                    <span className={styles.itemName}>{p.name}</span>
-                    <span className={styles.itemMeta}>{p.brand}</span>
-                  </span>
-                  <span className={styles.itemPrice}>{formatPrice(p.price)}</span>
-                </Link>
-              ))}
-              <button
-                type="button"
-                className={styles.seeAll}
-                onClick={() => goToSearch(query)}
+      <div className={styles.results} data-open={showResults}>
+        <p role="status" className={results.length ? "sr-only" : styles.status}>{status}</p>
+        {results.length > 0 && (
+          <div id={listId} role="listbox" aria-label="Product suggestions">
+            {results.map((product, index) => (
+              <Link
+                key={product._id}
+                id={`${listId}-${index}`}
+                href={`/products/${product.slug}`}
+                onNavigate={onClose}
+                className={styles.item}
+                role="option"
+                aria-selected={index === activeIndex}
+                tabIndex={-1}
               >
-                See all results for “{query.trim()}”
-              </button>
-            </>
-          )}
-        </div>
-      )}
-    </div>
+                <span className={styles.thumb}>
+                  <Image
+                    src={product.images?.[0] || "/placeholder.svg"}
+                    alt=""
+                    fill
+                    sizes="44px"
+                    className={styles.thumbImg}
+                  />
+                </span>
+                <span className={styles.name}>{product.name}</span>
+                <span className={styles.price}>{formatPrice(product.price)}</span>
+              </Link>
+            ))}
+          </div>
+        )}
+        {showResults && (
+          <Link className={styles.seeAll} href={searchHref} onNavigate={onClose}>
+            {results.length ? "View all results" : "Search all products"}
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 12h16m-7-7 7 7-7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </Link>
+        )}
+      </div>
+    </form>
   );
 }

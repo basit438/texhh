@@ -1,22 +1,22 @@
-import { Suspense } from "react";
-import SearchContent from "./SearchContent";
-import LoadingState from "@/components/ui/LoadingState";
+import { redirect } from "next/navigation";
+import SearchBar from "@/components/storefront/SearchBar";
 import styles from "./page.module.css";
 
-export const dynamic = "force-dynamic";
+type SearchParams = Promise<{ q?: string | string[]; page?: string | string[] }>;
 
-export default function SearchPage() {
+export default async function SearchPage({ searchParams }: { searchParams: SearchParams }) {
+  const { q, page } = await searchParams;
+  const query = (Array.isArray(q) ? q[0] : q)?.trim();
+  if (query) {
+    const params = new URLSearchParams({ search: query });
+    if (typeof page === "string") params.set("page", page);
+    redirect(`/products?${params}`);
+  }
+
   return (
-    <Suspense
-      fallback={
-        <div className={styles.page}>
-          <div className="container">
-            <LoadingState label="Opening search" compact />
-          </div>
-        </div>
-      }
-    >
-      <SearchContent />
-    </Suspense>
+    <div className={styles.page}>
+      <h1>Search products</h1>
+      <SearchBar autoFocus />
+    </div>
   );
 }

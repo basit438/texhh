@@ -2,16 +2,18 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
+import StatusNotice from "@/components/ui/StatusNotice";
 import DataTable, { Column } from "@/components/admin/DataTable";
 import Modal from "@/components/ui/Modal";
 import ImageUploader from "@/components/admin/ImageUploader";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, readListResponse } from "@/lib/api";
 import { useToast } from "@/components/ui/Toast";
 import type { ICategory } from "@/types";
 import styles from "../admin.module.css";
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState<ICategory[]>([]);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<ICategory | null>(null);
   const [creating, setCreating] = useState(false);
@@ -25,9 +27,10 @@ export default function AdminCategoriesPage() {
   const fetchCategories = () => {
     setLoading(true);
     apiFetch("/api/categories")
-      .then((res) => res.json())
+      .then(readListResponse)
       .then((data) => setCategories(data.data || []))
-      .catch(() => {})
+      .then(() => setFailed(false))
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   };
 
@@ -173,23 +176,20 @@ export default function AdminCategoriesPage() {
     <>
       <header className={styles.pageHeader}>
         <div>
-          <div className={styles.pageHeaderEyebrowRow}>
-            <span className={styles.pageHeaderEyebrowLine} />
-            <span className={styles.pageHeaderEyebrow}>
-              Catalogue / {categories.length} categor{categories.length === 1 ? "y" : "ies"}
-            </span>
-          </div>
-          <h1 className={styles.pageTitle}>Categories</h1>
-          <p className={styles.pageSubtitle}>
-            Organize storefront browsing with clear names, images, and descriptions.
-          </p>
+          <h1 className={styles.pageTitle}>
+            Categories {!loading && !failed && <span className={styles.resultCount}>{categories.length}</span>}
+          </h1>
         </div>
         <button className={styles.primaryBtn} onClick={openCreate}>
           New category
         </button>
       </header>
 
-      {loading ? (
+      {failed && !loading ? (
+        <StatusNotice variant="error" action={{ label: "Try again", onClick: () => window.location.reload() }}>
+          Couldn’t load categories.
+        </StatusNotice>
+      ) : loading ? (
         <div className={styles.loading}>Loading categories…</div>
       ) : (
         <DataTable

@@ -5,6 +5,7 @@ import Link from "next/link";
 import StatsCard from "@/components/admin/StatsCard";
 import DataTable, { Column } from "@/components/admin/DataTable";
 import Badge from "@/components/ui/Badge";
+import StatusNotice from "@/components/ui/StatusNotice";
 import LoadingState from "@/components/ui/LoadingState";
 import { apiFetch } from "@/lib/api";
 import { formatDate, formatPrice } from "@/lib/utils";
@@ -118,22 +119,27 @@ export default function AdminDashboardPage() {
     );
   }
 
+  if (!stats) {
+    return (
+      <StatusNotice variant="error" action={{ label: "Try again", onClick: () => window.location.reload() }}>
+        Dashboard data couldn’t be loaded.
+      </StatusNotice>
+    );
+  }
+
   return (
     <div className={styles.dashboard}>
       {/* Page Header */}
       <header className={styles.pageHeader}>
         <div>
-          <h1 className={styles.pageTitle}>Dashboard Overview</h1>
-          <p className={styles.pageSubtitle}>
-            Real-time business performance, order processing queues, and inventory alerts.
-          </p>
+          <h1 className={styles.pageTitle}>Store overview</h1>
         </div>
         <div className={styles.headerActions}>
           <Link href="/admin/products/new" className={styles.primaryBtn}>
-            + Add Product
+            + Add product
           </Link>
           <Link href="/admin/orders" className={styles.secondaryBtn}>
-            View All Orders
+            View orders
           </Link>
         </div>
       </header>
@@ -141,25 +147,25 @@ export default function AdminDashboardPage() {
       {/* Primary KPI Metrics Grid */}
       <div className={styles.statsGrid}>
         <StatsCard
-          label="Total Revenue"
+          label="Revenue"
           value={formatPrice(stats?.totalRevenue ?? 0)}
-          sublabel="Cumulative paid sales"
+          sublabel="All paid sales"
           variant="accent"
         />
         <StatsCard
-          label="Orders Placed"
+          label="Orders"
           value={stats?.orderCount ?? 0}
-          sublabel="All lifetime orders"
+          sublabel="All time"
         />
         <StatsCard
-          label="Active Catalog Products"
+          label="Products"
           value={stats?.productCount ?? 0}
           sublabel="Visible on storefront"
         />
         <StatsCard
-          label="Registered Customers"
+          label="Customers"
           value={stats?.customerCount ?? 0}
-          sublabel="Customer accounts"
+          sublabel="Registered accounts"
         />
       </div>
 
@@ -167,7 +173,7 @@ export default function AdminDashboardPage() {
       <section className={styles.opsGrid} aria-label="Operational queues">
         <Link href="/admin/orders?status=pending" className={styles.opCard}>
           <span className={styles.opValue}>{stats?.ordersToFulfill ?? 0}</span>
-          <span className={styles.opLabel}>Orders to Fulfill</span>
+          <span className={styles.opLabel}>To fulfil</span>
           <span className={styles.opHint}>Pending &amp; processing orders →</span>
         </Link>
         <Link href="/admin/orders" className={styles.opCard}>
@@ -179,7 +185,7 @@ export default function AdminDashboardPage() {
           >
             {stats?.pendingPayments ?? 0}
           </span>
-          <span className={styles.opLabel}>Pending Payments</span>
+          <span className={styles.opLabel}>Pending payments</span>
           <span className={styles.opHint}>Awaiting verification →</span>
         </Link>
         <Link href="/admin/products" className={styles.opCard}>
@@ -191,13 +197,8 @@ export default function AdminDashboardPage() {
           >
             {stats?.outOfStock ?? 0}
           </span>
-          <span className={styles.opLabel}>Out of Stock</span>
+          <span className={styles.opLabel}>Out of stock</span>
           <span className={styles.opHint}>Items requiring restock →</span>
-        </Link>
-        <Link href="/admin/products/new" className={styles.opCard}>
-          <span className={styles.opValue} style={{ color: "var(--color-accent)" }}>+</span>
-          <span className={styles.opLabel}>Catalog Quick Action</span>
-          <span className={styles.opHint}>Add new item or part →</span>
         </Link>
       </section>
 
@@ -206,7 +207,7 @@ export default function AdminDashboardPage() {
         <section className={styles.section}>
           <div className={styles.sectionHead}>
             <div>
-              <h2 className={styles.sectionTitle}>Low Inventory Alerts</h2>
+              <h2 className={styles.sectionTitle}>Low stock</h2>
               <p className={styles.sectionSubtitle}>
                 Items with 5 or fewer remaining units in active stock.
               </p>
@@ -231,17 +232,14 @@ export default function AdminDashboardPage() {
         </section>
       )}
 
-      {/* Recent Orders Table */}
+      {/* Recent orders Table */}
       <section className={styles.section}>
         <div className={styles.sectionHead}>
           <div>
-            <h2 className={styles.sectionTitle}>Recent Orders</h2>
-            <p className={styles.sectionSubtitle}>
-              Latest orders placed across all categories and custom PC builds.
-            </p>
+            <h2 className={styles.sectionTitle}>Recent orders</h2>
           </div>
           <Link href="/admin/orders" className={styles.sectionLink}>
-            View full order queue →
+            All orders →
           </Link>
         </div>
 
@@ -249,7 +247,7 @@ export default function AdminDashboardPage() {
           columns={orderColumns}
           data={stats?.recentOrders ?? []}
           emptyMessage="No recent orders"
-          emptyDescription="Customer orders will populate in this queue upon placement."
+          emptyDescription="New orders will appear here."
         />
       </section>
     </div>

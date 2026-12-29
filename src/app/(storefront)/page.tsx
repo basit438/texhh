@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import HeroBanner from "@/components/storefront/HeroBanner";
+import PopularRail from "./PopularRail";
 import ProductCard from "@/components/storefront/ProductCard";
 import CategoryCard from "@/components/storefront/CategoryCard";
 import { apiUrl } from "@/lib/api";
@@ -93,14 +94,14 @@ export default async function HomePage() {
 
       {/* 2. Categories */}
       {categories.length > 0 && (
-        <section className={styles.section} id="categories" aria-labelledby="categories-heading">
+        <section id="categories" aria-labelledby="categories-heading">
           <div className="container">
             <div className={styles.sectionHead}>
               <h2 id="categories-heading" className={styles.sectionTitle}>
                 Shop by category
               </h2>
               <Link href="/products" className={styles.sectionLink}>
-                View products
+                View all
               </Link>
             </div>
 
@@ -110,7 +111,9 @@ export default async function HomePage() {
                   key={cat._id}
                   name={cat.name}
                   slug={cat.slug}
-                  image={cat.image || "/placeholder.svg"}
+                  image={cat.image || popularProducts.find(({ category }) =>
+                    (typeof category === "string" ? category : category?._id) === cat._id
+                  )?.images[0] || "/placeholder.svg"}
                   productCount={cat.productCount}
                 />
               ))}
@@ -121,36 +124,47 @@ export default async function HomePage() {
 
       {/* 3. One curated collection */}
       {popularProducts.length > 0 && (
-        <section className={styles.section} id="popular-products" aria-labelledby="popular-heading">
+        <section id="popular-products" aria-labelledby="popular-heading">
           <div className="container">
-            <div className={styles.sectionHead}>
-              <h2 id="popular-heading" className={styles.sectionTitle}>
-                Popular right now
-              </h2>
-              <Link href="/products" className={styles.sectionLink}>
-                View products
-              </Link>
-            </div>
-
-            <div className={styles.productRow}>
+            <PopularRail>
               {popularProducts.map((product) => (
                 <ProductCard key={product._id} product={product} discoveryOnly />
               ))}
-            </div>
+            </PopularRail>
           </div>
         </section>
       )}
 
+      <nav className={`container ${styles.assuranceLine}`} aria-label="Shopping help">
+        <Link href="/policies/shipping">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <path d="M4 18H1V5h13v13H8m6-10h5l4 5v5h-3m-4 0h-2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>
+          </svg>
+          {settings.freeShippingThreshold ? `Free shipping from ${formatPrice(settings.freeShippingThreshold)}` : "Free shipping"}
+        </Link>
+        <Link href="/account">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
+            <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/>
+          </svg>
+          Track your order
+        </Link>
+        <Link href="/policies/contact">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 0 1 18 0v4a5 5 0 0 1-5 5h-4M3 12h4v6H5a2 2 0 0 1-2-2zm18 0h-4v6h3"/>
+          </svg>
+          Contact support
+        </Link>
+      </nav>
+
       {/* 4. PC Builder campaign */}
-      <section className={styles.section} id="pc-builder-feature" aria-labelledby="builder-heading">
+      <section id="pc-builder-feature" aria-labelledby="builder-heading">
         <div className="container">
           <div className={styles.builder}>
             <h2 id="builder-heading" className={styles.builderTitle}>
-              Build a PC that fits together
+              Build your own PC.
             </h2>
             <p className={styles.builderText}>
-              Pick your parts from {componentCount > 0 ? componentCount : "our"} components and
-              we check compatibility as you go.
+              {componentCount > 0 ? `Choose from ${componentCount} parts.` : "Choose your parts."} We’ll check compatibility as you go.
             </p>
             <Link href="/pc-builder" className={styles.builderAction}>
               Start a build
@@ -158,21 +172,6 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* Reassurance: one slim line, not three cards */}
-      <div className={styles.assurance}>
-        <div className="container">
-          <p className={styles.assuranceLine}>
-            <span>
-              Free express shipping over {formatPrice(settings.freeShippingThreshold || 5000)}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>Secure payment</span>
-            <span aria-hidden="true">·</span>
-            <span>Manufacturer warranty</span>
-          </p>
-        </div>
-      </div>
     </div>
   );
 }

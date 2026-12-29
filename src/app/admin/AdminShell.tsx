@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Sidebar from '@/components/admin/Sidebar';
 import { useAuth } from '@/context/AuthContext';
@@ -27,26 +27,8 @@ function getSectionLabel(pathname: string): string {
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [now, setNow] = useState<string>('');
   const { user, isLoading } = useAuth();
   const pathname = usePathname();
-
-  useEffect(() => {
-    const update = () => {
-      setNow(
-        new Date().toLocaleString('en-IN', {
-          weekday: 'short',
-          day: '2-digit',
-          month: 'short',
-          hour: '2-digit',
-          minute: '2-digit',
-        })
-      );
-    };
-    update();
-    const t = setInterval(update, 30000);
-    return () => clearInterval(t);
-  }, []);
 
   if (isLoading) {
     return (
@@ -86,7 +68,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
               </svg>
             </button>
             <div className={styles.topBreadcrumb}>
-              <span>TechChasers Admin</span>
+              <span>Store admin</span>
               <span style={{ opacity: 0.4 }}>/</span>
               <span className={styles.topBreadcrumbAccent}>
                 {getSectionLabel(pathname)}
@@ -94,10 +76,6 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             </div>
           </div>
           <div className={styles.topBarRight}>
-            <span className={styles.topMeta}>
-              <span className={styles.topMetaDot} />
-              Live · {now}
-            </span>
             <div className={styles.adminInfo}>
               <div className={styles.adminAvatar}>
                 {user?.name?.charAt(0)?.toUpperCase() || 'A'}

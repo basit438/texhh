@@ -1,5 +1,5 @@
 .page {
-  padding: var(--space-4) 0 var(--space-16);
+  padding: 24px 0 32px;
 }
 
 .breadcrumbs {
@@ -50,7 +50,7 @@
 .stage {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: var(--space-10);
+  gap: clamp(32px, 5vw, 80px);
   align-items: flex-start;
 }
 
@@ -79,19 +79,21 @@
 
 .title {
   margin-top: var(--space-1);
-  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.13;
   color: var(--color-ink);
-  letter-spacing: -0.02em;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
 }
 
 /* ── Signal Rail on Detail Page ─────────────────────────────── */
 .signalRail {
-  margin-top: var(--space-2);
-  font-size: var(--text-sm);
+  margin-top: 16px;
+  font-size: 16px;
   color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;
+  font-weight: 500;
 }
 
 .shortDesc {
@@ -106,7 +108,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding-top: var(--space-5);
+  padding-top: 24px;
 }
 
 .priceRow {
@@ -117,10 +119,11 @@
 }
 
 .price {
-  font-size: 1.625rem;
+  font-size: 1.875rem;
   font-weight: 600;
   color: var(--color-ink);
   font-variant-numeric: tabular-nums;
+  letter-spacing: -.04em;
 }
 
 .comparePrice {
@@ -159,7 +162,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding-top: var(--space-5);
+  padding-top: 24px;
 }
 
 .quantityControls {
@@ -170,7 +173,7 @@
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   height: 52px;
   overflow: hidden;
 }
@@ -211,10 +214,10 @@
 .addToCartBtn {
   flex: 1;
   min-height: 52px;
-  background-color: var(--color-ink);
+  background-color: var(--color-accent);
   color: #ffffff;
-  border: 1px solid var(--color-ink);
-  border-radius: var(--radius-md);
+  border: none;
+  border-radius: var(--radius-full);
   font-family: var(--font-body);
   font-size: var(--text-base);
   font-weight: 500;
@@ -244,9 +247,9 @@
 .assurances {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 18px;
   padding-top: var(--space-5);
-  margin-top: var(--space-2);
+  margin-top: 28px;
   border-top: 1px solid var(--color-border-light);
 }
 
@@ -288,11 +291,11 @@
 }
 
 .sectionHeading {
-  font-size: var(--text-xl);
+  font-size: clamp(1.5rem,2.3vw,2rem);
   font-weight: 600;
   color: var(--color-ink);
   margin-bottom: var(--space-4);
-  letter-spacing: -0.015em;
+  letter-spacing: -.04em;
 }
 
 .descriptionText {
@@ -435,9 +438,9 @@
   min-height: 48px;
   padding: 0 var(--space-6);
   flex-shrink: 0;
-  background-color: var(--color-ink);
+  background-color: var(--color-accent);
   color: #ffffff;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-size: var(--text-sm);
   font-weight: 500;
   cursor: pointer;
@@ -475,7 +478,7 @@
   padding: var(--space-3) var(--space-5);
   background-color: var(--color-ink);
   color: #ffffff;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-size: var(--text-sm);
   font-weight: 500;
   text-decoration: none;

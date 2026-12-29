@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import React, { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -60,7 +61,7 @@ export default function LoginForm() {
           className={`${styles.tab} ${mode === "login" ? styles.tabActive : ""}`}
           onClick={() => setMode("login")}
         >
-          Sign In
+          Sign in
         </button>
         <button
           type="button"
@@ -75,7 +76,7 @@ export default function LoginForm() {
         {error && <div className={styles.error}>{error}</div>}
         {mode === "register" && (
           <Input
-            label="Full Name"
+            label="Full name"
             type="text"
             required
             value={name}
@@ -108,14 +109,14 @@ export default function LoginForm() {
           {loading
             ? "Please wait…"
             : mode === "login"
-            ? "Sign In"
-            : "Create Account"}
+            ? "Sign in"
+            : "Create account"}
         </button>
       </form>
 
       <p className={styles.footer}>
-        By continuing you agree to TechChasers&apos;s Terms of Service and Privacy
-        Policy.
+        By continuing you agree to our <Link href="/policies/terms">terms</Link> and{" "}
+        <Link href="/policies/privacy">privacy policy</Link>.
       </p>
     </div>
   );

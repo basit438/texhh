@@ -5,9 +5,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { IProduct } from "@/types";
 import { useCartStore } from "@/store/cartStore";
-import { useToast } from "@/components/ui/Toast";
 import { formatPrice, getDiscountPercentage, getProductSignalRail } from "@/lib/utils";
 import { optimizeImageUrl } from "@/lib/image";
+import FocusMode from "@/components/ui/FocusMode";
+import ProductGallery from "./ProductGallery";
 import styles from "./ProductCard.module.css";
 
 export { getProductSignalRail };
@@ -19,9 +20,9 @@ interface ProductCardProps {
   discoveryOnly?: boolean;
 }
 
-export default function ProductCard({ product, discoveryOnly = false }: ProductCardProps) {
+export default function ProductCard({ product, index, discoveryOnly = false }: ProductCardProps) {
   const addItem = useCartStore((s) => s.addItem);
-  const { showToast } = useToast();
+  const [preview, setPreview] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
 
   const isOnSale = Boolean(product.comparePrice && product.comparePrice > product.price);
@@ -48,42 +49,55 @@ export default function ProductCard({ product, discoveryOnly = false }: ProductC
       image: product.images[0] || "/placeholder.svg",
       maxStock: product.stock,
     });
-    showToast(`${product.name} added to cart`, "success");
     setTimeout(() => setIsAdding(false), 600);
   };
 
   return (
     <article className={styles.card}>
-      <Link
-        href={`/products/${product.slug}`}
-        className={styles.imageLink}
-        aria-label={`View ${product.name}`}
-      >
-        <div className={styles.imageWrap}>
-          <Image
-            src={optimizeImageUrl(product.images[0] || "/placeholder.svg")}
-            alt={product.name}
-            fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className={styles.image}
-            loading="lazy"
-            decoding="async"
-          />
-          {isOnSale && (
-            <span className={styles.badgeSale}>
-              −{discount}%
-            </span>
-          )}
-          {!discoveryOnly && isOutOfStock && (
-            <span className={styles.badgeOutOfStock}>
-              Out of stock
-            </span>
-          )}
-        </div>
-      </Link>
+      <div className={styles.media}>
+        <Link
+          href={`/products/${product.slug}`}
+          className={styles.imageLink}
+          aria-label={`View ${product.name}`}
+        >
+          <div className={styles.imageWrap}>
+            <Image
+              src={optimizeImageUrl(product.images[0] || "/placeholder.svg", 720)}
+              alt={product.name}
+              fill
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              className={styles.image}
+              loading={index !== undefined && index < 4 ? "eager" : "lazy"}
+              decoding="async"
+            />
+            {isOnSale && (!isOutOfStock || discoveryOnly) && (
+              <span className={styles.badgeSale}>
+                −{discount}%
+              </span>
+            )}
+            {!discoveryOnly && isOutOfStock && (
+              <span className={styles.badgeOutOfStock}>
+                Out of stock
+              </span>
+            )}
+          </div>
+        </Link>
+        <button
+          className={styles.previewButton}
+          type="button"
+          aria-label={`Quick view: ${product.name}`}
+          title="Quick view"
+          aria-haspopup="dialog"
+          onClick={() => setPreview(true)}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5" />
+          </svg>
+        </button>
+      </div>
 
       <div className={styles.content}>
-        {product.brand && <span className={styles.brand}>{product.brand}</span>}
+        {product.brand && !product.name.toLowerCase().startsWith(product.brand.toLowerCase()) && <span className={styles.brand}>{product.brand}</span>}
 
         <h3 className={styles.name}>
           <Link href={`/products/${product.slug}`} className={styles.nameLink}>
@@ -122,8 +136,9 @@ export default function ProductCard({ product, discoveryOnly = false }: ProductC
                 type="button"
                 className={styles.addToCartBtn}
                 onClick={handleAddToCart}
-                disabled={isAdding}
-                aria-label={`Add ${product.name} to cart`}
+                aria-disabled={isAdding}
+                aria-live="polite"
+                aria-label={isAdding ? `${product.name} added to cart` : `Add ${product.name} to cart`}
                 id={`add-to-cart-${product._id}`}
               >
                 {isAdding ? "Added" : "Add to cart"}
@@ -132,6 +147,31 @@ export default function ProductCard({ product, discoveryOnly = false }: ProductC
           </div>
         )}
       </div>
+
+      {preview && (
+        <FocusMode wide label="Quick view" onClose={() => setPreview(false)}>
+          <div className={styles.preview}>
+            <ProductGallery images={product.images} alt={product.name} />
+            <div className={styles.summary}>
+              <h2>{product.name}</h2>
+              {product.shortDescription && <p>{product.shortDescription}</p>}
+              <div className={styles.priceWrap}>
+                <strong>{formatPrice(product.price)}</strong>
+                {isOnSale && <s className={styles.comparePrice}>{formatPrice(product.comparePrice!)}</s>}
+              </div>
+              <p>{isOutOfStock ? "Out of stock" : isLowStock ? `Only ${product.stock} left` : "In stock"}</p>
+              <div className={styles.previewActions}>
+                {!isOutOfStock && (
+                  <button type="button" onClick={handleAddToCart} aria-live="polite" aria-disabled={isAdding}>
+                    {isAdding ? "Added to cart" : "Add to cart"}
+                  </button>
+                )}
+                <Link href={`/products/${product.slug}`} onClick={() => setPreview(false)}>View details</Link>
+              </div>
+            </div>
+          </div>
+        </FocusMode>
+      )}
     </article>
   );
 }

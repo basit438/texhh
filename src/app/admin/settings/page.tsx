@@ -96,14 +96,9 @@ export default function AdminSettingsPage() {
     <>
       <header className={styles.pageHeader}>
         <div>
-          <div className={styles.pageHeaderEyebrowRow}>
-            <span className={styles.pageHeaderEyebrowLine} />
-            <span className={styles.pageHeaderEyebrow}>Store / Settings</span>
-          </div>
           <h1 className={styles.pageTitle}>Store settings</h1>
           <p className={styles.pageSubtitle}>
-            Shipping, tax and payment rules. These apply to every new order the
-            moment you save — existing orders keep the figures they were placed with.
+            Saved changes to shipping, tax and payment apply to new orders only.
           </p>
         </div>
       </header>

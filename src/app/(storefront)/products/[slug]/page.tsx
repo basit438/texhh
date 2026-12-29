@@ -175,7 +175,7 @@ export default function ProductDetailPage({ params }: PageProps) {
           <div className={styles.purchaseCol}>
             <div className={styles.purchaseInner}>
               {/* Identity */}
-              {product.brand && (
+              {product.brand && !product.name.toLowerCase().startsWith(product.brand.toLowerCase()) && (
                 <span className={styles.brand}>{product.brand}</span>
               )}
 

@@ -5,80 +5,37 @@ import { optimizeImageUrl } from "@/lib/image";
 import type { IProduct } from "@/types";
 import styles from "./HeroBanner.module.css";
 
-interface HeroBannerProps {
-  product?: IProduct | null;
-}
-
-/**
- * One featured product per viewport: the image carries the moment, the copy
- * stays to a title, one line, the price, and two actions.
- */
-export default function HeroBanner({ product }: HeroBannerProps) {
-  const heroImage = product?.images?.[0];
-  const hasLongTitle = (product?.name.length ?? 0) > 40;
-  const supportingLine =
-    product?.shortDescription && product.shortDescription.trim().length >= 24
-      ? product.shortDescription
-      : null;
+export default function HeroBanner({ product }: { product?: IProduct | null }) {
+  const image = product?.images?.[0];
+  // Keep memory and colour variants visible without setting them in display type.
+  const name = product?.name.trim() || "Find your next device.";
+  const model = name.split(/\s+(?=\(|\d+(?:\/\d+)?\s*(?:GB|TB)\b)/i, 1)[0];
+  const variant = name.slice(model.length).trim();
 
   return (
-    <section className={styles.hero} id="hero-banner" aria-label="Featured product">
-      <div className={`${styles.stage} ${product ? "" : styles.stageEmpty}`}>
+    <section className={product ? styles.hero : styles.intro} id="hero-banner" aria-label="Store highlights">
+      <div className={styles.stage}>
         <div className={styles.copy}>
-          <h1 className={`${styles.headline} ${hasLongTitle ? styles.headlineLong : ""}`}>
-            {product ? product.name : "Electronics, computers, and PC parts."}
-          </h1>
-
-          <p className={styles.support}>
-            {product
-              ? supportingLine ?? "Featured this week at TechChasers."
-              : "Shop the catalog or build a compatible PC."}
-          </p>
-
-          {product && (
-            <p className={styles.price}>{formatPrice(product.price)}</p>
-          )}
-
+          <h1 className={model.length > 28 ? styles.longTitle : styles.title}>{model}</h1>
+          {variant && <p className={styles.variant}>{variant}</p>}
+          {product && <p className={styles.price}>{formatPrice(product.price)}</p>}
           <div className={styles.actions}>
-            {product ? (
-              <>
-                <Link href={`/products/${product.slug}`} className={styles.primary}>
-                  Shop
-                </Link>
-                <Link href="/products" className={styles.secondary}>
-                  View products
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link href="/products" className={styles.primary}>
-                  Shop
-                </Link>
-                <Link href="/pc-builder" className={styles.secondary}>
-                  Start a build
-                </Link>
-              </>
-            )}
+            <Link className={styles.primary} href={product ? `/products/${product.slug}` : "/products"}>
+              {product ? "Shop now" : "Shop products"}
+            </Link>
+            <Link className={styles.secondary} href={product ? "/products" : "/pc-builder"}>
+              {product ? "All products" : "Build a PC"}
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="m6 3 5 5-5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
           </div>
         </div>
-
-        {product && (
-          <div className={styles.media}>
-            {heroImage ? (
-              <Image
-                src={optimizeImageUrl(heroImage)}
-                alt={product.name}
-                fill
-                sizes="(max-width: 900px) 92vw, 60vw"
-                className={styles.image}
-                priority
-                fetchPriority="high"
-                loading="eager"
-              />
-            ) : (
-              <span className={styles.imageFallback}>{product.brand || "TechChasers"}</span>
-            )}
-          </div>
+        {product && image && (
+          <Link className={styles.media} href={`/products/${product.slug}`}>
+            <Image src={optimizeImageUrl(image, 1200)} alt={name} fill priority
+              sizes="(max-width: 740px) 95vw, 50vw" className={styles.image} />
+          </Link>
         )}
       </div>
     </section>

@@ -15,7 +15,7 @@ export default function PolicyLayout({
 }: PolicyLayoutProps) {
   return (
     <div className={styles.page}>
-      <div className="container">
+      <div className="container-reading">
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.updated}>Last updated: {updated}</p>
         <div className={styles.body}>{children}</div>

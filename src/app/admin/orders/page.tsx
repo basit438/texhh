@@ -2,10 +2,11 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
+import StatusNotice from "@/components/ui/StatusNotice";
 import DataTable, { Column } from "@/components/admin/DataTable";
 import Pagination from "@/components/ui/Pagination";
 import Badge from "@/components/ui/Badge";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, readListResponse } from "@/lib/api";
 import { formatDate, formatPrice } from "@/lib/utils";
 import type { IOrder, IUser } from "@/types";
 import styles from "../admin.module.css";
@@ -23,6 +24,7 @@ const STATUS_VARIANT: Record<
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<(IOrder & { user: IUser })[]>([]);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("");
   const [search, setSearch] = useState("");
@@ -46,13 +48,14 @@ export default function AdminOrdersPage() {
     setLoading(true);
     const timeout = setTimeout(() => {
       apiFetch(`/api/orders?${params.toString()}`)
-        .then((res) => res.json())
+        .then(readListResponse)
         .then((data) => {
           setOrders(data.data || []);
           setTotalPages(data.pagination?.totalPages || 1);
           setTotal(data.pagination?.total || 0);
         })
-        .catch(() => {})
+        .then(() => setFailed(false))
+        .catch(() => setFailed(true))
         .finally(() => setLoading(false));
     }, 200);
     return () => clearTimeout(timeout);
@@ -116,23 +119,16 @@ export default function AdminOrdersPage() {
     <>
       <header className={styles.pageHeader}>
         <div>
-          <div className={styles.pageHeaderEyebrowRow}>
-            <span className={styles.pageHeaderEyebrowLine} />
-            <span className={styles.pageHeaderEyebrow}>
-              Activity / {total} order{total !== 1 ? "s" : ""}
-            </span>
-          </div>
-          <h1 className={styles.pageTitle}>Orders</h1>
-          <p className={styles.pageSubtitle}>
-            Every order placed across the storefront, filterable by status
-            and openable for status updates.
-          </p>
+          <h1 className={styles.pageTitle}>
+            Orders {!loading && !failed && <span className={styles.resultCount}>{total}</span>}
+          </h1>
         </div>
       </header>
 
       <div className={styles.toolbar}>
         <input
           type="search"
+          aria-label="Search records"
           placeholder="Search by order number…"
           className={styles.searchInput}
           value={search}
@@ -140,6 +136,7 @@ export default function AdminOrdersPage() {
         />
         <select
           className={styles.filterSelect}
+          aria-label="Filter by order status"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
         >
@@ -152,7 +149,11 @@ export default function AdminOrdersPage() {
         </select>
       </div>
 
-      {loading ? (
+      {failed && !loading ? (
+        <StatusNotice variant="error" action={{ label: "Try again", onClick: () => window.location.reload() }}>
+          Couldn’t load orders.
+        </StatusNotice>
+      ) : loading ? (
         <div className={styles.loading}>Loading orders…</div>
       ) : (
         <>

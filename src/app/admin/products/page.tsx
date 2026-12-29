@@ -3,18 +3,20 @@
 import React, { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import StatusNotice from "@/components/ui/StatusNotice";
 import DataTable, { Column } from "@/components/admin/DataTable";
 import Pagination from "@/components/ui/Pagination";
 import Badge from "@/components/ui/Badge";
 import Modal from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { formatPrice } from "@/lib/utils";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, readListResponse } from "@/lib/api";
 import type { IProduct, ICategory } from "@/types";
 import styles from "../admin.module.css";
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<IProduct[]>([]);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -37,13 +39,14 @@ export default function AdminProductsPage() {
     if (search) params.set("search", search);
     if (categoryFilter) params.set("category", categoryFilter);
     apiFetch(`/api/products?${params.toString()}`)
-      .then((res) => res.json())
+      .then(readListResponse)
       .then((data) => {
         setProducts(data.data || []);
         setTotalPages(data.pagination?.totalPages || 1);
         setTotal(data.pagination?.total || 0);
       })
-      .catch(() => {})
+      .then(() => setFailed(false))
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   };
 
@@ -164,16 +167,11 @@ export default function AdminProductsPage() {
     <>
       <header className={styles.pageHeader}>
         <div>
-          <div className={styles.pageHeaderEyebrowRow}>
-            <span className={styles.pageHeaderEyebrowLine} />
-            <span className={styles.pageHeaderEyebrow}>
-              Catalogue / {total} pieces
-            </span>
-          </div>
-          <h1 className={styles.pageTitle}>Products</h1>
+          <h1 className={styles.pageTitle}>
+            Products {!loading && !failed && <span className={styles.resultCount}>{total}</span>}
+          </h1>
           <p className={styles.pageSubtitle}>
-            Edit, retire, or add products to the storefront. Changes go
-            live the moment you save.
+            Saved changes appear immediately in the store.
           </p>
         </div>
         <div className={styles.pageHeaderActions}>
@@ -189,6 +187,7 @@ export default function AdminProductsPage() {
       <div className={styles.toolbar}>
         <input
           type="search"
+          aria-label="Search records"
           placeholder="Search by name, brand…"
           className={styles.searchInput}
           value={search}
@@ -196,6 +195,7 @@ export default function AdminProductsPage() {
         />
         <select
           className={styles.filterSelect}
+          aria-label="Filter by category"
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
         >
@@ -208,7 +208,11 @@ export default function AdminProductsPage() {
         </select>
       </div>
 
-      {loading ? (
+      {failed && !loading ? (
+        <StatusNotice variant="error" action={{ label: "Try again", onClick: () => window.location.reload() }}>
+          Couldn’t load products.
+        </StatusNotice>
+      ) : loading ? (
         <div className={styles.loading}>Loading products…</div>
       ) : (
         <>

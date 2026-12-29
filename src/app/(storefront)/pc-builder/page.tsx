@@ -7,7 +7,8 @@ import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/components/ui/Toast";
 import LoadingState from "@/components/ui/LoadingState";
 import { evaluatePcCompatibility } from "@/lib/pcCompatibility";
-import { apiUrl } from "@/lib/api";
+import StatusNotice from "@/components/ui/StatusNotice";
+import { apiUrl, readListResponse } from "@/lib/api";
 import { formatPrice } from "@/lib/utils";
 import type { IPCBuild, IPCComponent, PCComponentType } from "@/types";
 import styles from "./page.module.css";
@@ -49,6 +50,8 @@ export default function PCBuilderPage() {
   const [currentStep, setCurrentStep] = useState<PCComponentType>("CPU");
   const [build, setBuild] = useState<IPCBuild>(EMPTY_BUILD);
   const [components, setComponents] = useState<IPCComponent[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [loading, setLoading] = useState(true);
   const [sort, setSort] = useState<"price-asc" | "price-desc" | "name">("price-asc");
   // Phones get a bottom summary bar that opens the full build sheet; the
@@ -77,19 +80,20 @@ export default function PCBuilderPage() {
     let mounted = true;
     setLoading(true);
     fetch(apiUrl(`/api/pc-components?type=${currentStep}&limit=50`))
-      .then((res) => res.json())
+      .then(readListResponse)
       .then((data) => {
         if (!mounted) return;
-        setComponents(data.data || []);
+        setFailed(false);
+        setComponents(data.data);
       })
-      .catch(() => {})
+      .catch(() => { if (mounted) setFailed(true); })
       .finally(() => {
         if (mounted) setLoading(false);
       });
     return () => {
       mounted = false;
     };
-  }, [currentStep]);
+  }, [currentStep, retry]);
 
   const sortedComponents = useMemo(() => {
     const list = [...components];
@@ -167,7 +171,7 @@ export default function PCBuilderPage() {
   const renderBuildSummary = (idSuffix: string) => (
     <div className={styles.summaryCard}>
       <div className={styles.summaryHeader}>
-        <h3 className={styles.summaryTitle}>Current Build</h3>
+        <h3 className={styles.summaryTitle}>Current build</h3>
         <span className={styles.summaryCount}>
           {filledCount} / {STEPS.length} Parts
         </span>
@@ -294,6 +298,7 @@ export default function PCBuilderPage() {
                 key={s}
                 type="button"
                 className={`${styles.stepTab} ${isActive ? styles.stepTabActive : isSelected ? styles.stepTabDone : ""}`}
+                aria-current={isActive ? "step" : undefined}
                 onClick={() => goToStep(s)}
                 id={`builder-step-${s.toLowerCase()}`}
               >
@@ -337,6 +342,10 @@ export default function PCBuilderPage() {
               <div className={styles.loadingWrap}>
                 <LoadingState label={`Loading ${currentStep} options`} compact />
               </div>
+            ) : failed ? (
+              <StatusNotice variant="error" action={{ label: "Try again", onClick: () => setRetry(n => n + 1) }}>
+                Couldn’t load {currentStep} options.
+              </StatusNotice>
             ) : sortedComponents.length === 0 ? (
               <div className={styles.emptyWrap}>
                 <p>No components currently listed for {currentStep}.</p>
@@ -389,7 +398,7 @@ export default function PCBuilderPage() {
                               ? "Out of stock"
                               : isSelected
                               ? "Remove"
-                              : "Select Part"}
+                              : "Select part"}
                           </button>
                         </div>
                       </div>

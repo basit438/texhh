@@ -154,13 +154,12 @@ export default function AdminOrderDetailPage({ params }: PageProps) {
       <header className={styles.pageHeader}>
         <div>
           <div className={styles.pageHeaderEyebrowRow}>
-            <span className={styles.pageHeaderEyebrowLine} />
             <Link
               href="/admin/orders"
               className={styles.pageHeaderEyebrow}
               style={{ color: "var(--color-ink)" }}
             >
-              ← Activity / Orders
+              ← Orders
             </Link>
           </div>
           <h1 className={styles.pageTitle}>

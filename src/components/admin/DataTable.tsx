@@ -136,10 +136,12 @@ export default function DataTable<T extends { _id?: string | unknown }>({
                 className={onRowClick ? styles.clickableRow : undefined}
               >
                 {columns.map((col) => (
-                  <td key={col.key}>
-                    {col.render
-                      ? col.render(item)
-                      : ((item as Record<string, unknown>)[col.key] as React.ReactNode) ?? '—'}
+                  <td key={col.key} data-label={col.name}>
+                    <div className={styles.cellValue}>
+                      {col.render
+                        ? col.render(item)
+                        : ((item as Record<string, unknown>)[col.key] as React.ReactNode) ?? '—'}
+                    </div>
                   </td>
                 ))}
               </tr>
