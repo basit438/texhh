@@ -38,3 +38,11 @@ export function apiUrl(path: string): string {
 export function apiFetch(path: string, init?: RequestInit): Promise<Response> {
   return fetch(apiUrl(path), { credentials: 'include', ...init });
 }
+
+/** Keep failed list requests distinct from a successful, empty catalogue. */
+export async function readListResponse(response: Response) {
+  if (!response.ok) throw new Error("List unavailable");
+  const body = await response.json();
+  if (!Array.isArray(body.data)) throw new Error("Invalid list response");
+  return body;
+}

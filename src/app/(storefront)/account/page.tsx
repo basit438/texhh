@@ -212,7 +212,7 @@ export default function AccountPage() {
         {/* Order History Section */}
         <section className={styles.ordersSection}>
           <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Order History</h2>
+            <h2 className={styles.sectionTitle}>Order history</h2>
 
             {availableFilters.length > 1 && (
               <div className={styles.filterPills}>
@@ -252,7 +252,7 @@ export default function AccountPage() {
             <div className={styles.emptyOrders}>
               <p>You have not placed any orders yet.</p>
               <Link href="/products" className={styles.shopBtn}>
-                Browse Products
+                Browse products
               </Link>
             </div>
           ) : visibleOrders.length === 0 ? (
@@ -321,7 +321,7 @@ export default function AccountPage() {
         {/* Address & Profile Details */}
         <section className={styles.detailsGrid}>
           <div className={styles.detailsCard}>
-            <h2 className={styles.cardHeading}>Delivery Addresses</h2>
+            <h2 className={styles.cardHeading}>Delivery addresses</h2>
             {addresses.length === 0 ? (
               <p className={styles.detailsMuted}>
                 No saved address. Addresses are automatically recorded during checkout.
@@ -341,18 +341,18 @@ export default function AccountPage() {
           </div>
 
           <div className={styles.detailsCard}>
-            <h2 className={styles.cardHeading}>Account Info</h2>
+            <h2 className={styles.cardHeading}>Account details</h2>
             <div className={styles.infoList}>
               <div className={styles.infoRow}>
-                <span className={styles.infoKey}>Full Name</span>
+                <span className={styles.infoKey}>Full name</span>
                 <span className={styles.infoVal}>{user.name}</span>
               </div>
               <div className={styles.infoRow}>
-                <span className={styles.infoKey}>Email Address</span>
+                <span className={styles.infoKey}>Email address</span>
                 <span className={styles.infoVal}>{user.email}</span>
               </div>
               <div className={styles.infoRow}>
-                <span className={styles.infoKey}>Account Role</span>
+                <span className={styles.infoKey}>Account role</span>
                 <span className={styles.infoVal}>
                   {user.role === "admin" ? "Administrator" : "Customer"}
                 </span>

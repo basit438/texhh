@@ -89,7 +89,20 @@ export default function Header() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && menuOpen) closeMenu();
+      if (!menuOpen) return;
+      if (e.key === "Escape") closeMenu();
+      if (e.key === "Tab") {
+        const links = document.querySelectorAll<HTMLElement>("#storefront-menu a");
+        const first = drawerCloseRef.current;
+        const last = links[links.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -114,19 +127,19 @@ export default function Header() {
             />
           </Link>
 
-          <div className={styles.searchArea}>
-            <SearchBar variant="header" placeholder="Search for products" />
-          </div>
-
-          {/* Two high-intent destinations stay inline; everything else lives in the menu. */}
           <nav className={styles.quickNav} aria-label="Primary navigation">
             <Link
               href="/products"
               className={`${styles.navLink} ${pathname === "/products" ? styles.navLinkActive : ""}`}
               id="nav-products"
             >
-              Products
+              All products
             </Link>
+            {categories.filter(cat => cat.name.length <= 14).slice(0, 3).map(cat => (
+              <Link key={cat._id} className={styles.categoryLink} href={`/products?category=${cat.slug}`}>
+                {cat.name}
+              </Link>
+            ))}
             <Link
               href="/pc-builder"
               className={`${styles.navLink} ${pathname === "/pc-builder" ? styles.navLinkActive : ""}`}
@@ -135,6 +148,10 @@ export default function Header() {
               Build a PC
             </Link>
           </nav>
+
+          <div className={styles.searchArea}>
+            <SearchBar variant="header" placeholder="Search for products" />
+          </div>
 
           <div className={styles.actions}>
             <Link
@@ -180,7 +197,6 @@ export default function Header() {
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                 <path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
-              <span className={styles.menuBtnLabel}>Menu</span>
             </button>
           </div>
         </div>

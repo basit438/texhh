@@ -1,11 +1,12 @@
-/* One compact commerce row: logo, persistent search, two destinations, actions. */
+/* One compact commerce row: logo, destinations, search and account controls. */
 .header {
   position: sticky;
   top: 0;
   left: 0;
   right: 0;
   z-index: var(--z-sticky);
-  background-color: var(--color-bg);
+  background: rgba(255,255,255,.94);
+  backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--color-border-light);
   transition: box-shadow var(--transition-fast);
 }
@@ -20,8 +21,8 @@
   padding: 0 var(--container-padding);
   min-height: 64px;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  grid-template-areas: "logo search nav actions";
+  grid-template-columns: auto auto minmax(185px, 1fr) auto;
+  grid-template-areas: "logo nav search actions";
   align-items: center;
   column-gap: var(--space-4);
 }
@@ -47,9 +48,9 @@
 .searchArea {
   grid-area: search;
   width: 100%;
-  max-width: 440px;
+  max-width: 320px;
   min-width: 0;
-  justify-self: center;
+  justify-self: end;
 }
 
 .quickNav {
@@ -59,24 +60,25 @@
   gap: var(--space-1);
 }
 
-.navLink {
-  min-height: 40px;
+.categoryLink, .navLink {
+  white-space: nowrap;
+  min-height: 44px;
   padding: 0 var(--space-3);
   display: inline-flex;
   align-items: center;
   font-size: var(--text-sm);
   font-weight: 500;
-  color: var(--color-text-secondary);
+  color: var(--color-ink);
   border-radius: var(--radius-md);
   transition: color var(--transition-fast);
 }
 
-.navLink:hover {
-  color: var(--color-ink);
+.categoryLink:hover, .navLink:hover {
+  color: var(--color-accent);
 }
 
 .navLinkActive {
-  color: var(--color-ink);
+  color: var(--color-accent);
 }
 
 .actions {
@@ -139,8 +141,8 @@
   color: var(--color-accent);
 }
 
-.menuBtnLabel {
-  font-size: var(--text-sm);
+@media (max-width: 1280px) {
+  .categoryLink { display: none; }
 }
 
 /* ── Menu drawer ─────────────────────────────────────────────── */
@@ -312,10 +314,6 @@
     max-width: none;
   }
 
-  .menuBtnLabel {
-    display: none;
-  }
-
   .logoImage {
     height: 22px;
   }
@@ -334,6 +332,6 @@
   }
 
   .logoImage {
-    height: 20px;
+    height: 23px;
   }
 }

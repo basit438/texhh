@@ -4,18 +4,18 @@
   top: 0;
   bottom: 0;
   width: 240px;
-  background-color: var(--color-ink);
-  color: #ffffff;
+  background-color: white;
+  color: var(--color-ink);
   display: flex;
   flex-direction: column;
   z-index: var(--z-sticky);
   transition: transform var(--transition-base);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid var(--color-border-light);
 }
 
 .logo {
-  padding: var(--space-5) var(--space-6);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 22px 24px 8px;
+  border-bottom: none;
 }
 
 .logoLink {
@@ -23,8 +23,9 @@
   flex-direction: column;
   justify-content: center;
   min-height: 44px;
-  gap: 2px;
+  gap: 8px;
   text-decoration: none;
+  align-items: flex-start;
 }
 
 .logoLink:focus-visible {
@@ -32,27 +33,19 @@
   outline-offset: 2px;
 }
 
-.logoText {
-  font-family: var(--font-heading);
-  font-size: var(--text-base);
-  font-weight: 700;
-  color: #ffffff;
-  letter-spacing: -0.02em;
-}
-
 .logoAdmin {
   font-family: var(--font-body);
   font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-weight: 600;
-  color: #AAB0BC;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 500;
+  color: var(--color-text-muted);
 }
 
 /* ── Nav ──────────────────────────────────────────────────── */
 .nav {
   flex: 1;
-  padding: var(--space-5) 0;
+  padding: 24px 14px;
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -62,17 +55,17 @@
 }
 
 .navSection {
-  margin-bottom: var(--space-5);
+  margin-bottom: 28px;
 }
 
 .navSectionTitle {
   font-family: var(--font-body);
   font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 600;
-  color: #8D95A3;
-  padding: 0 var(--space-6);
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  padding: 0 12px;
   margin-bottom: var(--space-2);
 }
 
@@ -80,35 +73,37 @@
   display: flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 var(--space-6);
-  color: #C4CAD5;
+  padding: 0 12px;
+  color: var(--color-text-secondary);
   font-family: var(--font-body);
   font-size: var(--text-sm);
   font-weight: 500;
   text-decoration: none;
   transition: color var(--transition-fast), background-color var(--transition-fast);
-  border-left: 3px solid transparent;
+  border-left: none;
+  gap: 12px;
+  border-radius: 10px;
+  margin-bottom: 3px;
 }
 
 .navLink:hover {
-  color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.04);
+  color: var(--color-ink);
+  background-color: var(--color-bg-soft);
 }
 
 .navLinkActive {
-  color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.08);
-  border-left-color: var(--color-accent);
+  color: var(--color-accent-hover);
+  background-color: var(--color-accent-subtle);
   font-weight: 600;
 }
 
 /* ── Footer ───────────────────────────────────────────────── */
 .footer {
   padding: var(--space-4) var(--space-6);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--color-border-light);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 0;
 }
 
 .viewSite {
@@ -118,7 +113,7 @@
   font-family: var(--font-body);
   font-size: var(--text-sm);
   font-weight: 500;
-  color: #C4CAD5;
+  color: var(--color-text-secondary);
   text-decoration: none;
   transition: color var(--transition-fast);
 }
@@ -137,7 +132,7 @@
   background: none;
   border: none;
   min-height: 44px;
-  color: #C4CAD5;
+  color: var(--color-text-secondary);
   transition: color var(--transition-fast);
   cursor: pointer;
 }
@@ -158,6 +153,7 @@
 @media (max-width: 1024px) {
   .sidebar {
     transform: translateX(-240px);
+    visibility: hidden;
   }
 
   .footer {
@@ -166,6 +162,7 @@
 
   .sidebarOpen {
     transform: translateX(0);
+    visibility: visible;
   }
 
   .overlay {
@@ -192,8 +189,8 @@
     height: 44px;
     border-radius: var(--radius-sm);
     background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #ffffff;
+    border: 1px solid var(--color-border);
+    color: var(--color-ink);
     align-items: center;
     justify-content: center;
     cursor: pointer;

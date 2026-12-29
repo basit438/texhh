@@ -1,23 +1,23 @@
 /* ========================================
-   DESIGN SYSTEM — TechChasers (Precision Showroom)
+   DESIGN SYSTEM — TechChasers retail
    Source of truth: design-system/techchasers/MASTER.md
    ======================================== */
 
 :root {
-  /* Colors — Precision Showroom tokens */
+  /* Colors — TechChasers retail tokens */
   --color-bg: #FFFFFF;
-  --color-bg-soft: #F5F6F8;
-  --color-bg-alt: #ECEFF3;
+  --color-bg-soft: #F5F6F7;
+  --color-bg-alt: #EBEDF0;
   --color-surface: #FFFFFF;
-  --color-surface-hover: #F5F6F8;
+  --color-surface-hover: #F5F6F7;
   --color-paper: #FFFFFF; /* compatibility alias */
 
-  --color-ink: #101114;
-  --color-ink-soft: #24272D;
-  --color-text: #101114;
-  --color-text-secondary: #4B5563;
-  --color-text-muted: #667085;
-  --color-dark: #101114;
+  --color-ink: #121316;
+  --color-ink-soft: #303339;
+  --color-text: #121316;
+  --color-text-secondary: #50545B;
+  --color-text-muted: #646972;
+  --color-dark: #121316;
   --color-dark-soft: #20232A;
   --color-on-ink: #FFFFFF;
 
@@ -25,10 +25,10 @@
   --color-border-light: #E9EBEF;
 
   /* Action blue — reserved for interaction, selection, and focus */
-  --color-accent: #1428A0;
-  --color-accent-hover: #0E1E7A;
+  --color-accent: #0066CC;
+  --color-accent-hover: #004FA3;
   --color-accent-light: #C9D2FF;
-  --color-accent-subtle: #F0F3FF;
+  --color-accent-subtle: #EDF5FF;
   --color-accent-deep: #0A1764;
   --color-on-accent: #FFFFFF;
 
@@ -39,8 +39,8 @@
   --color-warning-light: #FFF7E6;
   --color-error: #C4320A;
   --color-error-light: #FFF1ED;
-  --color-info: #1428A0;
-  --color-info-light: #F0F3FF;
+  --color-info: #0066CC;
+  --color-info-light: #EDF5FF;
   --color-on-error: #FFFFFF;
 
   /* Typography — one neutral family across storefront and admin */
@@ -59,6 +59,7 @@
   --text-4xl: 2.25rem;
   --text-5xl: 3rem;
   --text-6xl: 4rem;
+  --text-page-title: clamp(1.9rem, 3.3vw, 3rem);
 
   /* Spacing */
   --space-1: 0.25rem;
@@ -78,9 +79,9 @@
   /* Border Radius */
   --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 8px;     /* Buttons, inputs, chips */
-  --radius-lg: 12px;    /* Cards, panels */
-  --radius-xl: 16px;    /* Hero, stages */
+  --radius-md: 10px;     /* Buttons, inputs, chips */
+  --radius-lg: 16px;    /* Cards, panels */
+  --radius-xl: 24px;    /* Hero, stages */
   --radius-full: 9999px; /* Status pills, search bars */
 
   /* Shadows (reserved for floating UI, modals, menus, sticky summaries) */
@@ -105,11 +106,12 @@
   --z-toast: 500;
 
   /* Container */
-  --container-max: 1440px;
+  --container-max: 1400px;
+  --page-inset: clamp(30px, 4vw, 60px);
   --container-reading: 720px;
   --header-height: 64px;
   --sticky-offset: calc(var(--header-height) + var(--space-4));
-  --container-padding: var(--space-8);
+  --container-padding: clamp(36px, 5vw, 76px);
   --container-padding-tight: var(--space-6);
 }
 
@@ -139,6 +141,7 @@ body {
   font-size: var(--text-base);
   font-weight: 400;
   line-height: 1.5;
+  letter-spacing: -.012em;
   color: var(--color-text);
   background-color: var(--color-bg);
   min-height: 100vh;
@@ -150,7 +153,7 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-body);
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.032em;
   color: var(--color-text);
 }
 
@@ -354,7 +357,7 @@ ul, ol {
 /* The narrowest phones add one full-width search row below the icon row. */
 @media (max-width: 479px) {
   :root {
-    --header-height: 100px;
+    --header-height: 105px;
   }
 }
 

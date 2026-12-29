@@ -73,9 +73,9 @@
 /* Header search: one calm, continuously visible commerce control. */
 .headerVariant .form {
   min-height: 40px;
-  padding: 0 3px 0 var(--space-3);
-  border-color: var(--color-border);
-  border-radius: var(--radius-md);
+  padding: 0 0 0 18px;
+  border-color: transparent;
+  border-radius: var(--radius-full);
   background-color: var(--color-bg-soft);
 }
 
@@ -98,15 +98,16 @@
 }
 
 .headerVariant .submitBtn {
-  width: 34px;
-  height: 34px;
-  min-height: 34px;
+  width: 44px;
+  height: 40px;
+  min-height: 40px;
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-sm);
-  background-color: var(--color-ink);
+  border-radius: var(--radius-full);
+  color: var(--color-ink);
+  background: transparent;
 }
 
 .headerVariant .submitIcon {

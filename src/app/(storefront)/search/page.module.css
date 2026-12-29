@@ -1,5 +1,5 @@
 .page {
-  padding: var(--space-6) 0 var(--space-16);
+  padding: var(--page-inset) 0 var(--space-8);
   min-height: calc(100vh - 200px);
 }
 
@@ -8,8 +8,10 @@
   flex-direction: column;
   gap: var(--space-4);
   margin-bottom: var(--space-8);
-  padding-bottom: var(--space-6);
+  padding-bottom: 36px;
   border-bottom: 1px solid var(--color-border-light);
+  align-items: center;
+  text-align: center;
 }
 
 .headerTop {
@@ -17,11 +19,12 @@
 }
 
 .title {
-  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  font-size: var(--text-page-title);
   font-weight: 600;
   color: var(--color-ink);
-  letter-spacing: -0.025em;
-  line-height: 1.2;
+  letter-spacing: -.048em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
 .subtitle {
@@ -32,12 +35,13 @@
 
 .searchBarWrap {
   max-width: 640px;
+  width: 100%;
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-5);
+  gap: 44px 20px;
 }
 
 .noticeContainer {
@@ -75,7 +79,7 @@
   padding: 0 var(--space-6);
   background-color: var(--color-ink);
   color: #ffffff;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-size: var(--text-sm);
   font-weight: 600;
   display: inline-flex;

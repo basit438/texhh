@@ -53,13 +53,12 @@ export default function NewProductPage() {
       <header className={styles.pageHeader}>
         <div>
           <div className={styles.pageHeaderEyebrowRow}>
-            <span className={styles.pageHeaderEyebrowLine} />
             <Link
               href="/admin/products"
               className={styles.pageHeaderEyebrow}
               style={{ color: "var(--color-ink)" }}
             >
-              ← Catalogue / Products
+              ← Products
             </Link>
           </div>
           <h1 className={styles.pageTitle}>New product</h1>

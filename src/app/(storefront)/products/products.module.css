@@ -1,5 +1,5 @@
 .page {
-  padding: var(--space-6) 0 var(--space-16);
+  padding: var(--page-inset) 0 var(--space-8);
   min-height: calc(100vh - 200px);
 }
 
@@ -17,11 +17,12 @@
 }
 
 .title {
-  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  font-size: var(--text-page-title);
   font-weight: 600;
   color: var(--color-ink);
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  letter-spacing: -.048em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
 .subtitle {
@@ -32,7 +33,7 @@
 }
 
 .headerStats {
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -49,9 +50,9 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-2) 0 var(--space-4);
+  padding: 12px 0 24px;
   border-bottom: 1px solid var(--color-border-light);
-  margin-bottom: var(--space-6);
+  margin-bottom: 32px;
   flex-wrap: wrap;
 }
 
@@ -71,26 +72,26 @@
 .pill {
   min-width: 44px;
   min-height: 44px;
-  padding: 0 var(--space-3);
-  background: none;
+  padding: 0 18px;
+  background: var(--color-bg-soft);
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-family: var(--font-body);
   font-size: var(--text-sm);
-  font-weight: 400;
+  font-weight: 500;
   color: var(--color-text-secondary);
   cursor: pointer;
   white-space: nowrap;
   transition: color var(--transition-fast), background-color var(--transition-fast);
 }
 
-.pill:hover {
+.pill:hover:not(.pillActive) {
   color: var(--color-ink);
 }
 
 .pillActive {
-  background-color: var(--color-bg-alt);
-  color: var(--color-ink);
+  background-color: var(--color-ink);
+  color: white;
   font-weight: 500;
 }
 
@@ -110,7 +111,7 @@
   padding: 0 var(--space-4);
   background: none;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-text);
@@ -139,13 +140,14 @@
   width: 84px;
   height: 40px;
   padding: 0 var(--space-2);
-  border: 1px solid var(--color-border);
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
   font-size: var(--text-sm);
-  background: none;
+  background: var(--color-bg-soft);
   color: var(--color-text);
   font-variant-numeric: tabular-nums;
   outline: none;
+  min-width: 0;
 }
 
 .priceInput:focus {
@@ -161,7 +163,7 @@
   padding: 0 var(--space-3);
   background: none;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-text);
@@ -185,7 +187,7 @@
   padding: 0 2rem 0 var(--space-3);
   background: none;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-family: var(--font-body);
   font-size: var(--text-sm);
   font-weight: 400;
@@ -260,7 +262,7 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-8) var(--space-5);
+  gap: 44px 22px;
 }
 
 /* ── Skeletons ──────────────────────────────────────────────── */
@@ -335,7 +337,7 @@
   padding: 0 var(--space-5);
   background-color: var(--color-ink);
   color: #ffffff;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-size: var(--text-sm);
   font-weight: 500;
   display: inline-flex;
@@ -359,13 +361,21 @@
 .mobileFilterBackdrop {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  border: 0;
+  overscroll-behavior: contain;
+}
+
+.mobileFilterBackdrop::backdrop {
   background: rgba(17, 17, 20, 0.4);
-  z-index: var(--z-modal-backdrop);
-  display: flex;
-  justify-content: flex-end;
 }
 
 .mobileFilterDrawer {
+  margin-left: auto;
   width: 85%;
   max-width: 340px;
   height: 100dvh;
@@ -476,7 +486,7 @@
   min-height: 44px;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-text);
@@ -488,7 +498,7 @@
   min-height: 44px;
   background-color: var(--color-ink);
   color: #ffffff;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-size: var(--text-sm);
   font-weight: 500;
   cursor: pointer;
@@ -583,6 +593,6 @@
 @media (max-width: 640px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
+    gap: 32px 12px;
   }
 }

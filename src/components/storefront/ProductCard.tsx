@@ -19,7 +19,7 @@ interface ProductCardProps {
   discoveryOnly?: boolean;
 }
 
-export default function ProductCard({ product, discoveryOnly = false }: ProductCardProps) {
+export default function ProductCard({ product, index, discoveryOnly = false }: ProductCardProps) {
   const addItem = useCartStore((s) => s.addItem);
   const { showToast } = useToast();
   const [isAdding, setIsAdding] = useState(false);
@@ -61,15 +61,15 @@ export default function ProductCard({ product, discoveryOnly = false }: ProductC
       >
         <div className={styles.imageWrap}>
           <Image
-            src={optimizeImageUrl(product.images[0] || "/placeholder.svg")}
+            src={optimizeImageUrl(product.images[0] || "/placeholder.svg", 720)}
             alt={product.name}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             className={styles.image}
-            loading="lazy"
+            loading={index !== undefined && index < 4 ? "eager" : "lazy"}
             decoding="async"
           />
-          {isOnSale && (
+          {isOnSale && (!isOutOfStock || discoveryOnly) && (
             <span className={styles.badgeSale}>
               −{discount}%
             </span>
@@ -83,7 +83,7 @@ export default function ProductCard({ product, discoveryOnly = false }: ProductC
       </Link>
 
       <div className={styles.content}>
-        {product.brand && <span className={styles.brand}>{product.brand}</span>}
+        {product.brand && !product.name.toLowerCase().startsWith(product.brand.toLowerCase()) && <span className={styles.brand}>{product.brand}</span>}
 
         <h3 className={styles.name}>
           <Link href={`/products/${product.slug}`} className={styles.nameLink}>

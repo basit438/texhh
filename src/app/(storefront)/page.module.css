@@ -1,188 +1,121 @@
-/* Four moments, serialized. Each section owns one viewport-scale idea. */
 .home {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-20);
-}
-
-.section {
-  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(44px, 5vw, 84px);
 }
 
 .sectionHead {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-6);
+  gap: 12px;
+  margin-bottom: clamp(20px, 2.2vw, 32px);
 }
 
 .sectionTitle {
-  font-size: clamp(1.5rem, 2.2vw, 2rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  color: var(--color-ink);
+  font-size: clamp(1.5rem, 2.6vw, 2.5rem);
+  letter-spacing: -.045em;
 }
 
 .sectionLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-accent);
   font-size: var(--text-sm);
   font-weight: 500;
-  color: var(--color-accent);
   white-space: nowrap;
 }
 
-.sectionLink:hover {
-  color: var(--color-accent-hover);
-  text-decoration: underline;
-}
+.sectionLink::after { content: '›'; margin-left: 6px; font-size: 20px; }
+.sectionLink:hover { text-decoration: underline; }
 
 .categoryRow {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 260px));
-  gap: var(--space-6);
+  display: flex;
+  justify-content: space-evenly;
+  gap: 20px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 6px;
+  scroll-snap-type: x proximity;
 }
 
 .productRow {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-6) var(--space-5);
+  gap: 40px 22px;
 }
 
-/* ── PC Builder campaign ────────────────────────────────────── */
 .builder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: var(--space-3);
-  padding: var(--space-16) var(--space-8);
-  background-color: var(--color-bg-soft);
+  padding: clamp(64px, 8vw, 120px) 6%;
   border-radius: var(--radius-xl);
+  background: linear-gradient(90deg, #030406 6%, rgba(3,4,6,.84) 30%, transparent 65%),
+    #030406 url(/graphics.webp) center / cover no-repeat;
+  color: white;
 }
 
 .builderTitle {
-  font-size: clamp(1.5rem, 2.4vw, 2.125rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
-  color: var(--color-ink);
-  max-width: 22ch;
+  font-size: clamp(2.25rem, 4vw, 3.75rem);
+  max-width: 12ch;
+  letter-spacing: -.05em;
+  line-height: 1.04;
+  color: inherit;
+  text-wrap: balance;
 }
 
 .builderText {
-  max-width: 44ch;
-  font-size: var(--text-base);
-  line-height: 1.55;
-  color: var(--color-text-secondary);
+  max-width: min(36ch, 45%);
+  margin-block: 18px 28px;
+  color: #e1e5eb;
 }
 
 .builderAction {
-  margin-top: var(--space-3);
-  min-height: 48px;
-  padding: 0 var(--space-6);
+  min-height: 46px;
+  padding: 0 24px;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  background-color: var(--color-ink);
-  color: var(--color-on-ink);
-  border-radius: var(--radius-md);
-  font-size: var(--text-sm);
+  background: white;
+  color: var(--color-ink);
+  border-radius: var(--radius-full);
+  font-size: 15px;
   font-weight: 500;
-  transition: background-color var(--transition-fast);
 }
 
-.builderAction:hover {
-  background-color: var(--color-ink-soft);
-  color: var(--color-on-ink);
-}
-
-/* ── Reassurance strip ──────────────────────────────────────── */
-.assurance {
-  border-top: 1px solid var(--color-border-light);
-  padding-top: var(--space-6);
-}
+.builderAction:hover { background: var(--color-bg-alt); }
 
 .assuranceLine {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
+  gap: 10px 36px;
   font-size: var(--text-sm);
-  color: var(--color-text-secondary);
+  font-weight: 500;
 }
 
-.assuranceLine span[aria-hidden] {
-  color: var(--color-border);
+.assuranceLine a {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+  color: inherit;
 }
 
-/* ── Responsive ─────────────────────────────────────────────── */
-@media (max-width: 1200px) {
-  .productRow {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
+.assuranceLine a:hover { color: var(--color-accent); }
 
-@media (max-width: 1024px) {
-  .home {
-    gap: var(--space-16);
-  }
-
-  .categoryRow {
-    grid-template-columns: repeat(auto-fit, minmax(0, 220px));
-    gap: var(--space-5);
-  }
-
-  .builder {
-    padding: var(--space-12) var(--space-6);
-  }
-
-  .sectionLink {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
-}
-
-@media (max-width: 768px) {
-  .productRow {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .categoryRow {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
+@media (max-width: 900px) {
+  .productRow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
+  .categoryRow { justify-content: safe center; }
 }
 
 @media (max-width: 640px) {
-  .home {
-    gap: var(--space-12);
-  }
-
-  .sectionHead {
-    margin-bottom: var(--space-4);
-  }
-
-  .categoryRow {
-    gap: var(--space-4);
-  }
-
-  .productRow {
-    gap: var(--space-6) var(--space-4);
-  }
-
   .builder {
-    padding: var(--space-10) var(--space-5);
-    border-radius: var(--radius-lg);
+    padding: 36px 20px 54vw;
+    background: linear-gradient(#030406, transparent 48%) bottom / 100% 62vw no-repeat,
+      #030406 url(/graphics.webp) right bottom / auto 62vw no-repeat;
   }
-
-  .builderAction {
-    width: 100%;
-  }
-
-  .assuranceLine {
-    font-size: var(--text-xs);
-  }
+  .builderText { max-width: 32ch; margin-block: 12px 20px; font-size: 15px; }
+  .assuranceLine { flex-direction: column; align-items: flex-start; gap: 0; }
+  .sectionLink { font-size: 13px; }
 }

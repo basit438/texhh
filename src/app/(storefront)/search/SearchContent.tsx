@@ -92,8 +92,8 @@ export default function SearchContent() {
           </div>
         ) : results.length > 0 ? (
           <div className={styles.grid}>
-            {results.map((p) => (
-              <ProductCard key={p._id} product={p} />
+            {results.map((p, index) => (
+              <ProductCard key={p._id} product={p} index={index} />
             ))}
           </div>
         ) : (

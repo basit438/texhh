@@ -125,9 +125,9 @@ export default function AdminHomepagePage() {
     <div className={styles.page}>
       <header className={styles.header}>
         <div>
-          <h1 className={styles.title}>Featured &amp; Hero Curation</h1>
+          <h1 className={styles.title}>Homepage products</h1>
           <p className={styles.subtitle}>
-            Select the hero spotlight product and configure items shown in the Popular Products rail.
+            Choose the featured device and the products shown under “Popular right now”.
           </p>
         </div>
         <button
@@ -136,7 +136,7 @@ export default function AdminHomepagePage() {
           onClick={save}
           disabled={loading || saving}
         >
-          {saving ? "Saving…" : "Save Placements"}
+          {saving ? "Saving…" : "Save changes"}
         </button>
       </header>
 
@@ -146,7 +146,7 @@ export default function AdminHomepagePage() {
         <div className={styles.layout}>
           {legacyImported && (
             <div className={styles.migrationNotice}>
-              Existing featured products have been pre-loaded. Click &ldquo;Save Placements&rdquo; to persist this layout.
+              Your current selection is shown below. Save changes to keep it on the homepage.
             </div>
           )}
 
@@ -154,8 +154,7 @@ export default function AdminHomepagePage() {
           <section className={styles.section}>
             <div className={styles.sectionHead}>
               <div>
-                <span className={styles.sectionKicker}>Placement 01</span>
-                <h2 className={styles.sectionHeading}>Hero Spotlight Product</h2>
+                <h2 className={styles.sectionHeading}>Featured device</h2>
               </div>
               {heroProduct && (
                 <button
@@ -163,14 +162,14 @@ export default function AdminHomepagePage() {
                   className={styles.textButton}
                   onClick={() => selectHero(null)}
                 >
-                  Remove Hero Selection
+                  Remove
                 </button>
               )}
             </div>
 
             <div className={styles.selectWrap}>
               <label htmlFor="hero-select" className={styles.label}>
-                Select Product for Homepage Hero
+                Product
               </label>
               <select
                 id="hero-select"
@@ -178,7 +177,7 @@ export default function AdminHomepagePage() {
                 value={heroProductId || ""}
                 onChange={(e) => selectHero(e.target.value || null)}
               >
-                <option value="">No hero product selected (uses fallback banner)</option>
+                <option value="">Show the store banner</option>
                 {products.map((product) => (
                   <option key={product._id} value={product._id}>
                     {product.name} ({product.brand}) — {formatPrice(product.price)}
@@ -198,7 +197,6 @@ export default function AdminHomepagePage() {
                   />
                 </div>
                 <div className={styles.heroInfo}>
-                  <span className={styles.heroBadge}>Current Hero Item</span>
                   <span className={styles.heroName}>{heroProduct.name}</span>
                   <span className={styles.heroMeta}>
                     {heroProduct.brand} · {formatPrice(heroProduct.price)}
@@ -210,12 +208,11 @@ export default function AdminHomepagePage() {
             )}
           </section>
 
-          {/* Section 2: Popular Products Rail */}
+          {/* Section 2: Popular right now */}
           <section className={styles.section}>
             <div className={styles.sectionHead}>
               <div>
-                <span className={styles.sectionKicker}>Placement 02</span>
-                <h2 className={styles.sectionHeading}>Popular Products Rail</h2>
+                <h2 className={styles.sectionHeading}>Popular right now</h2>
               </div>
               {editProductIds.length > 0 && (
                 <button
@@ -223,7 +220,7 @@ export default function AdminHomepagePage() {
                   className={styles.textButton}
                   onClick={() => setEditProductIds([])}
                 >
-                  Clear All
+                  Clear all
                 </button>
               )}
             </div>
@@ -252,7 +249,7 @@ export default function AdminHomepagePage() {
                 className={styles.searchInput}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search catalog products..."
+                placeholder="Search products"
                 aria-label="Search catalog"
               />
               <span className={styles.selectedCount}>
@@ -286,7 +283,7 @@ export default function AdminHomepagePage() {
                       <span>{product.brand} · {formatPrice(product.price)}</span>
                     </span>
                     <span className={styles.optionState}>
-                      {isHero ? "Hero" : isSelected ? "Selected" : "+ Add"}
+                      {isHero ? "Featured" : isSelected ? "Selected" : "+ Add"}
                     </span>
                   </button>
                 );

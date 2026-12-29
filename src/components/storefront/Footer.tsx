@@ -59,8 +59,6 @@ export default function Footer() {
           <div className={styles.bottomLinks}>
             <Link href="/policies/privacy" className={styles.bottomLink}>Privacy</Link>
             <Link href="/policies/terms" className={styles.bottomLink}>Terms</Link>
-            <Link href="/policies/shipping" className={styles.bottomLink}>Shipping</Link>
-            <Link href="/policies/refunds" className={styles.bottomLink}>Refunds</Link>
           </div>
         </div>
       </div>

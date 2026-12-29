@@ -58,8 +58,7 @@ export default function ProductsContent() {
 
   const [minPrice, setMinPrice] = useState(minPriceParam);
   const [maxPrice, setMaxPrice] = useState(maxPriceParam);
-  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
-  const drawerRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     fetch(apiUrl("/api/categories"))
@@ -130,13 +129,13 @@ export default function ProductsContent() {
       minPrice: minPrice || null,
       maxPrice: maxPrice || null,
     });
-    setMobileFilterOpen(false);
+    drawerRef.current?.close();
   };
 
   const clearAllFilters = () => {
     setMinPrice("");
     setMaxPrice("");
-    setMobileFilterOpen(false);
+    drawerRef.current?.close();
     router.push("/products");
   };
 
@@ -174,10 +173,11 @@ export default function ProductsContent() {
         {/* Toolbar */}
         <div className={styles.toolbar}>
           {/* Category Pills (Desktop) */}
-          <div className={styles.categoryPills} role="tablist" aria-label="Product categories">
+          <div className={styles.categoryPills} role="group" aria-label="Product categories">
             <button
               type="button"
               className={`${styles.pill} ${!categoryParam ? styles.pillActive : ""}`}
+              aria-pressed={!categoryParam}
               onClick={() => updateParams({ category: null })}
             >
               All
@@ -187,6 +187,7 @@ export default function ProductsContent() {
                 key={cat._id}
                 type="button"
                 className={`${styles.pill} ${categoryParam === cat.slug ? styles.pillActive : ""}`}
+                aria-pressed={categoryParam === cat.slug}
                 onClick={() => updateParams({ category: cat.slug })}
               >
                 {cat.name}
@@ -200,7 +201,7 @@ export default function ProductsContent() {
             <button
               type="button"
               className={styles.filterToggleBtn}
-              onClick={() => setMobileFilterOpen(true)}
+              onClick={() => drawerRef.current?.showModal()}
               aria-label="Open filter menu"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -368,8 +369,8 @@ export default function ProductsContent() {
         ) : (
           <>
             <div className={styles.grid}>
-              {products.map((product) => (
-                <ProductCard key={product._id} product={product} />
+              {products.map((product, index) => (
+                <ProductCard key={product._id} product={product} index={index} />
               ))}
             </div>
 
@@ -383,103 +384,100 @@ export default function ProductsContent() {
       </div>
 
       {/* Mobile Filter Drawer */}
-      {mobileFilterOpen && (
-        <div
-          className={styles.mobileFilterBackdrop}
-          onClick={() => setMobileFilterOpen(false)}
-        >
-          <div
-            ref={drawerRef}
-            className={styles.mobileFilterDrawer}
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Filters"
-          >
-            <div className={styles.drawerHead}>
-              <h3 className={styles.drawerTitle}>Filters</h3>
-              <button
-                type="button"
-                className={styles.drawerCloseBtn}
-                onClick={() => setMobileFilterOpen(false)}
-                aria-label="Close filter drawer"
-              >
-                ×
-              </button>
-            </div>
+      <dialog
+        ref={drawerRef}
+        className={styles.mobileFilterBackdrop}
+        aria-label="Filters"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) drawerRef.current?.close();
+        }}
+      >
+        <div className={styles.mobileFilterDrawer}>
+          <div className={styles.drawerHead}>
+            <h3 className={styles.drawerTitle}>Filters</h3>
+            <button
+              type="button"
+              className={styles.drawerCloseBtn}
+              onClick={() => drawerRef.current?.close()}
+              aria-label="Close filter drawer"
+            >
+              ×
+            </button>
+          </div>
 
-            <div className={styles.drawerBody}>
-              {/* Categories */}
-              <div className={styles.drawerSection}>
-                <span className={styles.drawerSectionTitle}>Category</span>
-                <div className={styles.drawerCategoryList}>
-                  <label className={styles.drawerRadio}>
+          <div className={styles.drawerBody}>
+            {/* Categories */}
+            <div className={styles.drawerSection}>
+              <span className={styles.drawerSectionTitle}>Category</span>
+              <div className={styles.drawerCategoryList}>
+                <label className={styles.drawerRadio}>
+                  <input
+                    type="radio"
+                    name="mobileCategory"
+                    checked={!categoryParam}
+                    onChange={() => updateParams({ category: null })}
+                  />
+                  <span>All categories</span>
+                </label>
+                {categories.map((cat) => (
+                  <label key={cat._id} className={styles.drawerRadio}>
                     <input
                       type="radio"
                       name="mobileCategory"
-                      checked={!categoryParam}
-                      onChange={() => updateParams({ category: null })}
+                      checked={categoryParam === cat.slug}
+                      onChange={() => updateParams({ category: cat.slug })}
                     />
-                    <span>All categories</span>
+                    <span>{cat.name}</span>
                   </label>
-                  {categories.map((cat) => (
-                    <label key={cat._id} className={styles.drawerRadio}>
-                      <input
-                        type="radio"
-                        name="mobileCategory"
-                        checked={categoryParam === cat.slug}
-                        onChange={() => updateParams({ category: cat.slug })}
-                      />
-                      <span>{cat.name}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              {/* Price */}
-              <div className={styles.drawerSection}>
-                <span className={styles.drawerSectionTitle}>Price (₹)</span>
-                <div className={styles.drawerPriceInputs}>
-                  <input
-                    type="number"
-                    placeholder="Min ₹"
-                    className={styles.priceInput}
-                    value={minPrice}
-                    onChange={(e) => setMinPrice(e.target.value)}
-                    min={0}
-                  />
-                  <span>–</span>
-                  <input
-                    type="number"
-                    placeholder="Max ₹"
-                    className={styles.priceInput}
-                    value={maxPrice}
-                    onChange={(e) => setMaxPrice(e.target.value)}
-                    min={0}
-                  />
-                </div>
+                ))}
               </div>
             </div>
 
-            <div className={styles.drawerFooter}>
-              <button
-                type="button"
-                className={styles.drawerClearBtn}
-                onClick={clearAllFilters}
-              >
-                Clear all
-              </button>
-              <button
-                type="button"
-                className={styles.drawerApplyBtn}
-                onClick={applyPriceFilter}
-              >
-                Apply
-              </button>
+            {/* Price */}
+            <div className={styles.drawerSection}>
+              <span className={styles.drawerSectionTitle}>Price (₹)</span>
+              <div className={styles.drawerPriceInputs}>
+                <input
+                  type="number"
+                  aria-label="Minimum price in rupees"
+                  placeholder="Min ₹"
+                  className={styles.priceInput}
+                  value={minPrice}
+                  onChange={(e) => setMinPrice(e.target.value)}
+                  min={0}
+                />
+                <span>–</span>
+                <input
+                  type="number"
+                  aria-label="Maximum price in rupees"
+                  placeholder="Max ₹"
+                  className={styles.priceInput}
+                  value={maxPrice}
+                  onChange={(e) => setMaxPrice(e.target.value)}
+                  min={0}
+                />
+              </div>
             </div>
           </div>
+
+          <div className={styles.drawerFooter}>
+            <button
+              type="button"
+              className={styles.drawerClearBtn}
+              onClick={clearAllFilters}
+            >
+              Clear all
+            </button>
+            <button
+              type="button"
+              className={styles.drawerApplyBtn}
+              onClick={applyPriceFilter}
+            >
+              Apply
+            </button>
+          </div>
         </div>
-      )}
+      </dialog>
     </div>
   );
 }

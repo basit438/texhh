@@ -1,17 +1,20 @@
 .page {
-  padding: var(--space-6) 0 var(--space-16);
+  padding: var(--page-inset) 0 var(--space-8);
   min-height: calc(100vh - 200px);
 }
 
 .header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-6);
   margin-bottom: var(--space-6);
   padding-bottom: var(--space-6);
-  border-bottom: 1px solid var(--color-border-light);
+  border-bottom: none;
   flex-wrap: wrap;
+  background: linear-gradient(90deg, #030406 0%, rgba(3,4,6,.82) 48%, rgba(3,4,6,.48)), url(/graphics.webp) center 45% / cover;
+  border-radius: var(--radius-xl);
+  padding: clamp(24px,3.5vw,56px);
 }
 
 .headerMain {
@@ -19,29 +22,31 @@
 }
 
 .title {
-  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  font-size: var(--text-page-title);
   font-weight: 600;
-  color: var(--color-ink);
-  letter-spacing: -0.025em;
-  line-height: 1.2;
+  color: white;
+  letter-spacing: -.048em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
 .subtitle {
   font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  margin-top: var(--space-1);
+  color: #e1e5eb;
+  margin-top: 10px;
 }
 
 .progressCard {
   flex: 1 1 260px;
   max-width: 320px;
-  background-color: var(--color-bg-soft);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-md);
+  background-color: rgba(0,0,0,.65);
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: var(--radius-lg);
   padding: var(--space-3) var(--space-4);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  backdrop-filter: blur(12px);
 }
 
 .progressRow {
@@ -52,24 +57,24 @@
 }
 
 .progressLabel {
-  color: var(--color-text-muted);
+  color: white;
 }
 
 .progressVal {
   font-weight: 600;
-  color: var(--color-ink);
+  color: white;
 }
 
 .progressBar {
   height: 6px;
-  background-color: var(--color-border-light);
+  background-color: #51565c;
   border-radius: var(--radius-full);
   overflow: hidden;
 }
 
 .progressFill {
   height: 100%;
-  background-color: var(--color-accent);
+  background-color: #67baff;
   border-radius: var(--radius-full);
   transition: width var(--transition-base);
 }
@@ -83,6 +88,7 @@
   padding-bottom: var(--space-4);
   margin-bottom: var(--space-6);
   scrollbar-width: thin;
+  padding: 5px 4px 16px;
 }
 
 .stepTab {
@@ -91,9 +97,9 @@
   gap: var(--space-2);
   min-height: 44px;
   padding: 0 var(--space-3);
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  background-color: var(--color-bg-soft);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
   font-family: var(--font-body);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -113,7 +119,7 @@
   height: 22px;
   flex-shrink: 0;
   border-radius: 50%;
-  background-color: var(--color-bg-soft);
+  background-color: white;
   color: var(--color-text-muted);
   font-size: var(--text-xs);
   font-weight: 600;
@@ -167,7 +173,7 @@
 }
 
 .stepTitle {
-  font-size: var(--text-xl);
+  font-size: 1.5rem;
   font-weight: 600;
   color: var(--color-ink);
   margin: 0;
@@ -232,16 +238,18 @@
 .cardImageWrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 1.3;
   background-color: var(--color-bg-soft);
   display: flex;
   align-items: center;
   justify-content: center;
+  isolation: isolate;
 }
 
 .cardImage {
   object-fit: contain;
   padding: var(--space-3);
+  mix-blend-mode: multiply;
 }
 
 .selectedBadge {
@@ -310,7 +318,7 @@
   font-weight: 600;
   background-color: var(--color-ink);
   color: #ffffff;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   border: none;
   cursor: pointer;
   transition: background-color var(--transition-fast);
@@ -344,7 +352,7 @@
   padding: 0 var(--space-4);
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-text);
@@ -374,9 +382,9 @@
 
 .summaryCard {
   background-color: var(--color-bg-soft);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-lg);
-  padding: var(--space-5);
+  border: none;
+  border-radius: var(--radius-xl);
+  padding: 24px;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -530,9 +538,9 @@
 .addBuildBtn {
   min-height: 48px;
   width: 100%;
-  background-color: var(--color-ink);
+  background-color: var(--color-accent);
   color: #ffffff;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-family: var(--font-body);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -601,10 +609,10 @@
   min-height: 48px;
   padding: 0 var(--space-5);
   flex-shrink: 0;
-  background-color: var(--color-ink);
+  background-color: var(--color-accent);
   color: #ffffff;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-family: var(--font-body);
   font-size: var(--text-sm);
   font-weight: 600;

@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
+import StatusNotice from "@/components/ui/StatusNotice";
 import DataTable, { Column } from "@/components/admin/DataTable";
 import Pagination from "@/components/ui/Pagination";
 import Badge from "@/components/ui/Badge";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, readListResponse } from "@/lib/api";
 import { formatDate, formatPrice } from "@/lib/utils";
 import styles from "../admin.module.css";
 
@@ -20,6 +21,7 @@ interface CustomerRow {
 
 export default function AdminCustomersPage() {
   const [customers, setCustomers] = useState<CustomerRow[]>([]);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -42,13 +44,14 @@ export default function AdminCustomersPage() {
     setLoading(true);
     const timeout = setTimeout(() => {
       apiFetch(`/api/admin/customers?${params.toString()}`)
-        .then((res) => res.json())
+        .then(readListResponse)
         .then((data) => {
           setCustomers(data.data || []);
           setTotalPages(data.pagination?.totalPages || 1);
           setTotal(data.pagination?.total || 0);
         })
-        .catch(() => {})
+        .then(() => setFailed(false))
+        .catch(() => setFailed(true))
         .finally(() => setLoading(false));
     }, 200);
     return () => clearTimeout(timeout);
@@ -110,23 +113,16 @@ export default function AdminCustomersPage() {
     <>
       <header className={styles.pageHeader}>
         <div>
-          <div className={styles.pageHeaderEyebrowRow}>
-            <span className={styles.pageHeaderEyebrowLine} />
-            <span className={styles.pageHeaderEyebrow}>
-              People / {total} customer{total !== 1 ? "s" : ""}
-            </span>
-          </div>
-          <h1 className={styles.pageTitle}>Customers</h1>
-          <p className={styles.pageSubtitle}>
-            Registered accounts, total orders placed, and lifetime spend
-            across the storefront.
-          </p>
+          <h1 className={styles.pageTitle}>
+            Customers {!loading && !failed && <span className={styles.resultCount}>{total}</span>}
+          </h1>
         </div>
       </header>
 
       <div className={styles.toolbar}>
         <input
           type="search"
+          aria-label="Search records"
           placeholder="Search by name or email…"
           className={styles.searchInput}
           value={search}
@@ -134,7 +130,11 @@ export default function AdminCustomersPage() {
         />
       </div>
 
-      {loading ? (
+      {failed && !loading ? (
+        <StatusNotice variant="error" action={{ label: "Try again", onClick: () => window.location.reload() }}>
+          Couldn’t load customers.
+        </StatusNotice>
+      ) : loading ? (
         <div className={styles.loading}>Loading customers…</div>
       ) : (
         <>
