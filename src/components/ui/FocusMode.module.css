@@ -1,0 +1,77 @@
+.focus {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: max(60px, env(safe-area-inset-top)) clamp(18px, 5vw, 72px) max(24px, env(safe-area-inset-bottom));
+  color: var(--color-ink);
+  background: transparent;
+  border: 0;
+  overscroll-behavior: contain;
+  container-type: size;
+}
+
+.focus[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+}
+
+.focus::backdrop {
+  background: rgb(249 250 252 / 95%);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .focus::backdrop {
+    background: rgb(249 250 252 / 79%);
+    backdrop-filter: blur(26px) saturate(.75);
+    animation: veil 200ms ease-out;
+  }
+}
+
+/* Firefox can report support without compositing the dialog backdrop. */
+@supports (-moz-appearance: none) {
+  :global(body):has(.focus:modal) { filter: blur(18px); }
+  .focus::backdrop { backdrop-filter: none; }
+  .focus .focus::backdrop { background: #f9fafc; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .focus::backdrop { background: #f9fafc; backdrop-filter: none; }
+}
+
+.close {
+  position: absolute;
+  right: clamp(12px, 3vw, 48px);
+  top: max(10px, env(safe-area-inset-top));
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 6%);
+  transition: background var(--transition-fast);
+}
+
+.close:hover { background: rgb(0 0 0 / 12%); }
+
+.content, .wide {
+  width: min(100%, 760px);
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 5px;
+  animation: enter 260ms cubic-bezier(.22,1,.36,1);
+}
+
+.wide { width: min(100%, 1100px); }
+@keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+@keyframes veil { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .focus::backdrop { animation: none; }
+}

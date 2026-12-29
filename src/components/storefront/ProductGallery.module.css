@@ -13,7 +13,7 @@
   border: none;
   border-radius: var(--radius-xl);
   background-color: var(--color-bg-soft);
-  max-height: 64vh;
+  max-height: var(--gallery-height, 64vh);
   isolation: isolate;
 }
 
@@ -151,7 +151,7 @@
 }
 
 .thumbRail {
-  display: flex;
+  display: var(--gallery-thumbnails, flex);
   gap: 12px;
   /* Without this the rail's min-content width (8 thumbs) propagates up and
      stretches the product grid past the viewport on phones. */
@@ -159,6 +159,7 @@
   overflow-x: auto;
   padding: 2px 0;
   scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
   scrollbar-width: thin;
 }
 
@@ -197,90 +198,42 @@
   object-fit: contain;
 }
 
-.lightbox {
-  position: fixed;
-  z-index: var(--z-modal);
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-  padding: var(--space-4);
-  background: rgba(17, 17, 20, 0.95);
-  color: #ffffff;
-}
-
 .lightboxTopbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  min-height: 44px;
-  color: rgba(255, 255, 255, 0.8);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
-}
-
-.lightboxActions {
-  display: flex;
-  gap: var(--space-2);
 }
 
 .lightboxActions button {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: var(--radius-md);
-  padding: 0.5rem var(--space-3);
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-  font: inherit;
-  font-size: var(--text-xs);
-  cursor: pointer;
-  transition: background-color var(--transition-fast);
+  min-height: 44px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-alt);
+  font-size: inherit;
 }
 
-.lightboxActions button:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
+.lightboxActions button:hover { background: var(--color-border); }
 
 .lightboxStage {
   position: relative;
-  min-height: 0;
-  flex: 1;
+  height: min(76dvh, calc(100dvh - 148px));
   overflow: hidden;
-  margin: var(--space-3) 0;
+  margin-top: var(--space-2);
+  background: var(--color-bg-soft);
+  border-radius: var(--radius-lg);
+  isolation: isolate;
 }
 
 .lightboxImage {
-  width: 100%;
-  height: 100%;
   object-fit: contain;
   transition: transform var(--transition-base);
-}
-
-.lightboxPrevious {
-  top: 50%;
-  left: var(--space-4);
-  transform: translateY(-50%);
-}
-
-.lightboxNext {
-  top: 50%;
-  right: var(--space-4);
-  transform: translateY(-50%);
-}
-
-.lightboxPrevious:hover,
-.lightboxNext:hover {
-  transform: translateY(-50%) scale(1.05);
-}
-
-.lightboxHelp {
-  padding-bottom: var(--space-1);
-  color: rgba(255, 255, 255, 0.6);
-  text-align: center;
-  font-size: var(--text-xs);
+  mix-blend-mode: multiply;
+  filter: contrast(1.065);
 }
 
 @media (max-width: 640px) {
@@ -288,21 +241,10 @@
     width: 60px;
     min-width: 60px;
   }
-
-  .lightbox {
-    padding: var(--space-3);
-  }
-
-  .lightboxActions button span {
-    display: none;
-  }
-
-  .lightboxHelp {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .thumbRail { scroll-behavior: auto; }
   .image,
   .zoomHint,
   .navButton,

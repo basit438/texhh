@@ -1,355 +1,232 @@
 .page {
-  padding: var(--page-inset) 0 var(--space-8);
-  min-height: calc(100vh - 200px);
+  padding: clamp(24px, 3vw, 44px) 0 var(--space-10);
+}
+
+.header,
+.heading,
+.toolbar,
+.chips,
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
 }
 
 .header {
-  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  margin-bottom: var(--space-5);
+}
+
+.heading {
   align-items: baseline;
-  justify-content: space-between;
-  padding-bottom: var(--space-4);
-  gap: var(--space-4);
-  flex-wrap: wrap;
-}
-
-.headerTitleWrap {
-  max-width: 640px;
-}
-
-.title {
-  font-size: var(--text-page-title);
-  font-weight: 600;
-  color: var(--color-ink);
-  letter-spacing: -.048em;
-  line-height: 1.1;
-  overflow-wrap: anywhere;
-}
-
-.subtitle {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  margin-top: var(--space-1);
-  line-height: 1.5;
-}
-
-.headerStats {
-  font-size: var(--text-base);
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.statsCount {
-  font-weight: 500;
-  color: var(--color-text);
-}
-
-/* ── Toolbar ────────────────────────────────────────────────── */
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: 12px 0 24px;
-  border-bottom: 1px solid var(--color-border-light);
-  margin-bottom: 32px;
-  flex-wrap: wrap;
-}
-
-.categoryPills {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-bottom: 2px;
-}
-
-.categoryPills::-webkit-scrollbar {
-  display: none;
-}
-
-.pill {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 18px;
-  background: var(--color-bg-soft);
-  border: none;
-  border-radius: var(--radius-full);
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color var(--transition-fast), background-color var(--transition-fast);
-}
-
-.pill:hover:not(.pillActive) {
-  color: var(--color-ink);
-}
-
-.pillActive {
-  background-color: var(--color-ink);
-  color: white;
-  font-weight: 500;
-}
-
-.toolbarControls {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-left: auto;
-}
-
-.filterToggleBtn {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  padding: 0 var(--space-4);
-  background: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--color-text);
-  cursor: pointer;
-  position: relative;
-}
-
-.filterToggleBtn:hover {
-  border-color: var(--color-ink);
-}
-
-.activeFilterDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--color-accent);
-}
-
-.desktopPriceGroup {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.priceInput {
-  width: 84px;
-  height: 40px;
-  padding: 0 var(--space-2);
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  font-size: var(--text-sm);
-  background: var(--color-bg-soft);
-  color: var(--color-text);
-  font-variant-numeric: tabular-nums;
-  outline: none;
+  gap: var(--space-2) var(--space-4);
+  flex: 1 1 320px;
   min-width: 0;
 }
 
-.priceInput:focus {
-  border-color: var(--color-text-secondary);
+.title,
+.filters h2 {
+  font-size: clamp(1.75rem, 3vw, 2.625rem);
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
 }
 
-.priceDivider {
-  color: var(--color-text-muted);
+.count,
+.subtitle {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
 }
 
-.applyBtn {
-  height: 40px;
-  padding: 0 var(--space-3);
-  background: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
+.count { font-variant-numeric: tabular-nums; }
+.subtitle { flex-basis: 100%; max-width: 65ch; overflow-wrap: anywhere; }
+
+.toolbar {
+  gap: var(--space-2) var(--space-6);
+  justify-content: space-between;
+}
+
+.filterToggle,
+.sort,
+.chip,
+.primary,
+.clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: var(--space-2);
   font-size: var(--text-sm);
   font-weight: 500;
-  color: var(--color-text);
-  cursor: pointer;
-  transition: border-color var(--transition-fast);
 }
 
-.applyBtn:hover {
-  border-color: var(--color-ink);
-}
-
-.sortWrapper {
+.sort {
   position: relative;
-  display: flex;
-  align-items: center;
+  max-width: 100%;
 }
 
-.sortSelect {
+.sort select {
   appearance: none;
-  height: 40px;
-  padding: 0 2rem 0 var(--space-3);
-  background: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: 400;
-  color: var(--color-text);
   cursor: pointer;
-  outline: none;
+  border: 0;
+  background: none;
+  font: inherit;
+  field-sizing: content;
+  min-height: 44px;
+  min-width: 0;
+  padding-right: var(--space-6);
 }
 
-.sortSelect:focus {
-  border-color: var(--color-text-secondary);
-}
-
-.sortChevron {
+.sort svg {
   position: absolute;
-  right: var(--space-2);
+  right: 0;
   pointer-events: none;
-  color: var(--color-text-muted);
 }
 
-/* ── Active Chips Row ───────────────────────────────────────── */
-.activeChipsRow {
-  display: flex;
-  align-items: center;
+.filterToggle:hover,
+.sort:hover select,
+.clear:hover { color: var(--color-accent); }
+
+.chips {
   gap: var(--space-2);
-  margin-bottom: var(--space-6);
-  flex-wrap: wrap;
-}
-
-.chipsLabel {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
+  margin: calc(-1 * var(--space-2)) 0 var(--space-5);
 }
 
 .chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: 2px var(--space-2);
-  background-color: var(--color-bg-soft);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-xs);
-  color: var(--color-text);
+  padding-inline: var(--space-4);
+  background: var(--color-bg-soft);
+  border-radius: var(--radius-full);
+  overflow-wrap: anywhere;
+  font-weight: 400;
 }
 
-.chip button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-text-muted);
-  font-size: 14px;
-  cursor: pointer;
-  padding: 0 2px;
-}
+.chip span { font-size: var(--text-lg); }
+.chip:hover { background: var(--color-bg-alt); }
+.clear { color: var(--color-text-secondary); }
+.chips .clear { padding-inline: var(--space-2); }
 
-.chip button:hover {
-  color: var(--color-error);
-}
-
-.clearAllBtn {
-  font-size: var(--text-xs);
-  font-weight: 500;
-  color: var(--color-accent);
-  cursor: pointer;
-  background: none;
-  border: none;
-  text-decoration: underline;
-  padding: 0 var(--space-1);
-}
-
-/* ── Grid ───────────────────────────────────────────────────── */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 44px 22px;
-}
-
-/* ── Skeletons ──────────────────────────────────────────────── */
-.skeletonCard {
+/* Filters share the storefront focus backdrop and close control. */
+.filters {
   display: flex;
   flex-direction: column;
-}
-
-.skeletonImage {
-  aspect-ratio: 1 / 1;
-  background-color: var(--color-bg-soft);
-  border-radius: var(--radius-lg);
-  animation: shimmer 1.5s infinite;
-}
-
-.skeletonMeta {
-  padding: var(--space-3) 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.skeletonLine {
-  height: 14px;
-  background-color: var(--color-bg-soft);
-  border-radius: var(--radius-xs);
-  animation: shimmer 1.5s infinite;
-}
-
-.skeletonLineShort {
-  width: 60%;
-}
-
-.skeletonPrice {
-  width: 40%;
-  height: 18px;
-  margin-top: var(--space-2);
-}
-
-@keyframes shimmer {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 1; }
-}
-
-/* ── Empty & Error States ───────────────────────────────────── */
-.emptyState {
-  padding: var(--space-16) var(--space-4);
-  text-align: center;
+  margin: auto;
   max-width: 480px;
-  margin: 0 auto;
+  max-height: calc(100cqh - 10px);
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-4);
+  overflow-y: auto;
+  padding: var(--space-1);
+  scrollbar-width: thin;
+}
+
+.filters h2 { margin-bottom: var(--space-2); }
+
+@container (height < 220px) {
+  .filters { max-height: none; }
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.field :is(select, input) {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.field input::placeholder { color: var(--color-text-muted); }
+.field select { cursor: pointer; }
+
+.stock {
   display: flex;
-  flex-direction: column;
   align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.stock input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-ink);
+}
+
+.prices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
 }
 
-.emptyTitle {
-  font-size: var(--text-xl);
-  font-weight: 600;
-  color: var(--color-ink);
+.actions {
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-1) 0;
 }
 
-.emptyText {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  line-height: 1.6;
-}
-
-.emptyActionBtn {
-  margin-top: var(--space-2);
-  min-height: 44px;
-  padding: 0 var(--space-5);
-  background-color: var(--color-ink);
-  color: #ffffff;
+.primary {
+  padding-inline: var(--space-5);
   border-radius: var(--radius-full);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  cursor: pointer;
+  color: var(--color-on-ink);
+  background: var(--color-ink);
 }
 
-.emptyActionBtn:hover {
-  background-color: var(--color-ink-soft);
+.primary:hover { background: var(--color-ink-soft); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 40px) clamp(12px, 1.6vw, 24px);
 }
+
+.skeletonCard { animation: shimmer 1.5s infinite; }
+
+.skeletonImage,
+.skeletonLine,
+.skeletonAction {
+  background-color: var(--color-bg-soft);
+  border-radius: var(--radius-lg);
+}
+
+.skeletonImage { aspect-ratio: 1.18; }
+
+.skeletonMeta {
+  padding-top: 14px;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.skeletonLine { height: 16px; }
+.skeletonLineShort { width: 60%; }
+.skeletonPrice { width: 40%; margin-top: var(--space-5); }
+.skeletonAction { height: 44px; border-radius: var(--radius-full); }
+
+@keyframes shimmer {
+  0%, 100% { opacity: .6; }
+  50% { opacity: 1; }
+}
+
+.emptyState {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  padding-block: var(--space-16);
+  text-align: center;
+}
+
+.emptyState h2 { font-size: var(--text-xl); }
 
 .errorContainer {
   padding: var(--space-8) 0;
@@ -357,242 +234,20 @@
   margin: 0 auto;
 }
 
-/* ── Mobile Filter Drawer ───────────────────────────────────── */
-.mobileFilterBackdrop {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  background: transparent;
-  border: 0;
-  overscroll-behavior: contain;
-}
-
-.mobileFilterBackdrop::backdrop {
-  background: rgba(17, 17, 20, 0.4);
-}
-
-.mobileFilterDrawer {
-  margin-left: auto;
-  width: 85%;
-  max-width: 340px;
-  height: 100dvh;
-  max-height: 100%;
-  background-color: var(--color-surface);
-  display: flex;
-  flex-direction: column;
-  box-shadow: var(--shadow-xl);
-  z-index: var(--z-modal);
-}
-
-.drawerHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid var(--color-border-light);
-}
-
-.drawerTitle {
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--color-text);
-}
-
-.drawerCloseBtn {
-  width: 44px;
-  height: 44px;
-  margin-right: calc(var(--space-2) * -1);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.5rem;
-  color: var(--color-text-muted);
-  cursor: pointer;
-}
-
-.drawerCloseBtn:hover {
-  color: var(--color-text);
-}
-
-.drawerBody {
-  padding: var(--space-5);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  flex: 1;
-  overflow-y: auto;
-}
-
-.drawerSection {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.drawerSectionTitle {
-  font-size: var(--text-xs);
-  font-weight: 500;
-  color: var(--color-text-muted);
-}
-
-.drawerCategoryList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.drawerRadio {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  gap: var(--space-2);
-  font-size: var(--text-base);
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.drawerRadio input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--color-accent);
-  flex-shrink: 0;
-}
-
-.drawerPriceInputs {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.drawerPriceInputs .priceInput {
-  flex: 1;
-  width: auto;
-  height: 44px;
-}
-
-.drawerFooter {
-  padding: var(--space-4) var(--space-5);
-  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--color-border-light);
-  display: flex;
-  gap: var(--space-2);
-}
-
-.drawerClearBtn {
-  flex: 1;
-  min-height: 44px;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.drawerApplyBtn {
-  flex: 1;
-  min-height: 44px;
-  background-color: var(--color-ink);
-  color: #ffffff;
-  border-radius: var(--radius-full);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-/* ── Responsive ─────────────────────────────────────────────── */
 @media (max-width: 1200px) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 900px) {
-  .categoryPills {
-    display: none;
-  }
-
-  .desktopPriceGroup {
-    display: none;
-  }
-
-  .filterToggleBtn {
-    display: inline-flex;
-  }
-
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  /* Filter and sort are the only toolbar controls left on touch screens,
-     so they get full-size targets and legible labels. */
-  .toolbar {
-    gap: var(--space-2);
-  }
-
-  .toolbarControls {
-    width: 100%;
-    margin-left: 0;
-    gap: var(--space-2);
-  }
-
-  .filterToggleBtn,
-  .sortSelect {
-    flex: 1;
-    min-height: 48px;
-    height: auto;
-    font-size: var(--text-sm);
-    border-radius: var(--radius-md);
-  }
-
-  .sortWrapper {
-    flex: 1;
-  }
-
-  .sortSelect {
-    width: 100%;
-  }
-
-}
-
-/* Toolbar and filter controls stay touch sized for every non-desktop width */
-@media (max-width: 1024px) {
-  .priceInput,
-  .applyBtn,
-  .sortSelect {
-    height: 44px;
-  }
-
-  .chip {
-    /* 44px inner button once the chip's 1px borders are accounted for */
-    min-height: 46px;
-    padding: 0 0 0 var(--space-3);
-    font-size: var(--text-sm);
-  }
-
-  /* The remove control is the only actionable part of a chip, so it carries the
-     full touch target rather than the chip body. */
-  .chip button {
-    width: 44px;
-    align-self: stretch;
-    font-size: 18px;
-  }
-
-  .clearAllBtn {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: var(--text-sm);
-  }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 640px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px 12px;
-  }
+  .toolbar { width: 100%; }
+  .sort select { font-size: var(--text-base); }
+  .header { margin-bottom: var(--space-3); }
+  .chips { margin: 0 0 var(--space-4); gap: 4px 6px; }
+  .chip { font-size: .8125rem; gap: 6px; padding-inline: 10px; }
+  .skeletonImage { aspect-ratio: 1; }
+  .skeletonPrice { margin-top: var(--space-10); }
 }

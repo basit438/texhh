@@ -1,0 +1,45 @@
+.cart {
+  display: flex;
+  flex-direction: column;
+  max-height: min(74dvh, 780px);
+  margin: auto;
+  max-width: 630px;
+}
+
+.cart h2 {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  letter-spacing: -.05em;
+  margin-bottom: 16px;
+}
+
+.lines {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 4px;
+}
+
+.lines article { padding-block: 16px; }
+.lines article:last-child { border: 0; }
+.subtotal, .actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 20px;
+}
+
+.subtotal { border-top: 1px solid var(--color-border); font-size: 1.2rem; }
+.actions :is(a, button) { min-height: 46px; font-size: 14px; font-weight: 500; }
+.actions button:hover { text-decoration: underline; }
+.cart .actions a {
+  background: var(--color-ink);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 100px;
+  padding: 0 clamp(15px, 4vw, 26px);
+  text-decoration: none;
+}
+.cart .actions a:hover { background: var(--color-accent); color: white; }

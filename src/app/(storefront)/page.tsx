@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import HeroBanner from "@/components/storefront/HeroBanner";
+import PopularRail from "./PopularRail";
 import ProductCard from "@/components/storefront/ProductCard";
 import CategoryCard from "@/components/storefront/CategoryCard";
 import { apiUrl } from "@/lib/api";
@@ -125,20 +126,11 @@ export default async function HomePage() {
       {popularProducts.length > 0 && (
         <section id="popular-products" aria-labelledby="popular-heading">
           <div className="container">
-            <div className={styles.sectionHead}>
-              <h2 id="popular-heading" className={styles.sectionTitle}>
-                Popular right now
-              </h2>
-              <Link href="/products" className={styles.sectionLink}>
-                View all
-              </Link>
-            </div>
-
-            <div className={styles.productRow}>
+            <PopularRail>
               {popularProducts.map((product) => (
                 <ProductCard key={product._id} product={product} discoveryOnly />
               ))}
-            </div>
+            </PopularRail>
           </div>
         </section>
       )}

@@ -129,6 +129,7 @@ router.get('/', async (c) => {
       }
     }
     if (brand) filters.push(like(products.brand, `%${escapeLike(brand)}%`));
+    if (searchParams.get('inStock') === 'true') filters.push(gte(products.stock, 1));
     if (featured === 'true') filters.push(eq(products.featured, true));
     if (isActive !== 'all') filters.push(eq(products.isActive, isActive !== 'false'));
 
@@ -141,6 +142,7 @@ router.get('/', async (c) => {
       const pattern = `%${escapeLike(search)}%`;
       const searchFilter = or(
         like(products.name, pattern),
+        like(products.brand, pattern),
         like(products.description, pattern),
         like(products.tags, pattern)
       );
@@ -155,7 +157,7 @@ router.get('/', async (c) => {
         .select()
         .from(products)
         .where(where)
-        .orderBy(sortColumn(sort))
+        .orderBy(sortColumn(sort), asc(products.id))
         .limit(limit)
         .offset(skip),
       db.select({ value: count() }).from(products).where(where),

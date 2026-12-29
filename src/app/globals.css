@@ -127,6 +127,7 @@
 
 html {
   font-size: 16px;
+  scrollbar-gutter: stable;
   scroll-behavior: smooth;
   /* Keep anchored and keyboard-focused content clear of the sticky header */
   scroll-padding-top: calc(var(--header-height) + var(--space-4));
@@ -146,7 +147,7 @@ body {
   background-color: var(--color-bg);
   min-height: 100vh;
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -354,13 +355,6 @@ ul, ol {
   ::-webkit-scrollbar { width: 0; height: 0; }
 }
 
-/* The narrowest phones add one full-width search row below the icon row. */
-@media (max-width: 479px) {
-  :root {
-    --header-height: 105px;
-  }
-}
-
 /* ========================================
    REDUCED MOTION
    ======================================== */
@@ -379,4 +373,8 @@ ul, ol {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+html:has(dialog:modal) {
+  overflow: hidden;
 }

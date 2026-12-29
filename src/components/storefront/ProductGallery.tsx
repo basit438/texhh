@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import FocusMode from "@/components/ui/FocusMode";
 import styles from "./ProductGallery.module.css";
 
 interface ProductGalleryProps {
@@ -29,14 +30,6 @@ function ZoomIcon() {
   );
 }
 
-function CloseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="m6 6 12 12M18 6 6 18" />
-    </svg>
-  );
-}
-
 export default function ProductGallery({ images, alt }: ProductGalleryProps) {
   const list = images.length > 0 ? images : ["/placeholder.svg"];
   const [active, setActive] = useState(0);
@@ -54,7 +47,11 @@ export default function ProductGallery({ images, alt }: ProductGalleryProps) {
     setActive(nextIndex);
     setZoom(1);
     requestAnimationFrame(() => {
-      activeThumb.current?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+      const thumb = activeThumb.current;
+      if (!thumb?.parentElement) return;
+      const rail = thumb.parentElement;
+      rail.scrollLeft += thumb.getBoundingClientRect().left - rail.getBoundingClientRect().left
+        - (rail.clientWidth - thumb.offsetWidth) / 2;
     });
   }, [imageCount]);
 
@@ -62,31 +59,16 @@ export default function ProductGallery({ images, alt }: ProductGalleryProps) {
     setActive((currentIndex) => Math.min(currentIndex, imageCount - 1));
   }, [imageCount]);
 
-  useEffect(() => {
-    if (!isLightboxOpen) return;
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsLightboxOpen(false);
-      if (event.key === "ArrowLeft") selectImage(active - 1);
-      if (event.key === "ArrowRight") selectImage(active + 1);
-      if (event.key === "+" || event.key === "=") setZoom(2);
-      if (event.key === "-") setZoom(1);
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [active, isLightboxOpen, selectImage]);
-
   function move(direction: Direction) {
     selectImage(active + (direction === "next" ? 1 : -1));
   }
 
   function handleMainKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (isLightboxOpen) {
+      if (event.key === "+" || event.key === "=") setZoom(2);
+      if (event.key === "-") setZoom(1);
+    }
     if (!hasMultiple) return;
     if (event.key === "ArrowLeft") {
       event.preventDefault();
@@ -98,7 +80,7 @@ export default function ProductGallery({ images, alt }: ProductGalleryProps) {
     }
   }
 
-  function handlePointerMove(event: React.MouseEvent<HTMLButtonElement>) {
+  function handlePointerMove(event: React.MouseEvent<HTMLElement>) {
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = ((event.clientX - bounds.left) / bounds.width) * 100;
     const y = ((event.clientY - bounds.top) / bounds.height) * 100;
@@ -121,7 +103,8 @@ export default function ProductGallery({ images, alt }: ProductGalleryProps) {
         <button
           type="button"
           className={styles.mainImageButton}
-          onClick={() => setIsLightboxOpen(true)}
+          aria-haspopup="dialog"
+          onClick={() => { setZoom(1); setIsLightboxOpen(true); }}
           onMouseMove={handlePointerMove}
           aria-label={`Zoom image ${active + 1} of ${list.length}`}
         >
@@ -169,22 +152,18 @@ export default function ProductGallery({ images, alt }: ProductGalleryProps) {
       )}
 
       {isLightboxOpen && (
-        <div className={styles.lightbox} role="dialog" aria-modal="true" aria-label={`${alt} image gallery`} onMouseDown={(event) => { if (event.target === event.currentTarget) setIsLightboxOpen(false); }}>
+        <FocusMode wide label="Image viewer" onClose={() => setIsLightboxOpen(false)}>
           <div className={styles.lightboxTopbar}>
-            <span>{active + 1} of {list.length}</span>
+            <span aria-live="polite">{active + 1} of {list.length}</span>
             <div className={styles.lightboxActions}>
               <button type="button" onClick={() => setZoom((value) => (value === 1 ? 2 : 1))} aria-label={zoom === 1 ? "Zoom in" : "Zoom out"}>
                 <ZoomIcon />
                 <span>{zoom === 1 ? "Zoom in" : "Zoom out"}</span>
               </button>
-              <button type="button" onClick={() => setIsLightboxOpen(false)} aria-label="Close image viewer">
-                <CloseIcon />
-                <span>Close</span>
-              </button>
             </div>
           </div>
 
-          <div className={styles.lightboxStage}>
+          <div className={styles.lightboxStage} onMouseMove={zoom === 2 ? handlePointerMove : undefined}>
             <Image
               src={current}
               alt={alt}
@@ -196,13 +175,12 @@ export default function ProductGallery({ images, alt }: ProductGalleryProps) {
             />
             {hasMultiple && (
               <>
-                <button type="button" className={`${styles.navButton} ${styles.lightboxPrevious}`} onClick={() => move("previous")} aria-label="Previous product image"><ArrowIcon direction="previous" /></button>
-                <button type="button" className={`${styles.navButton} ${styles.lightboxNext}`} onClick={() => move("next")} aria-label="Next product image"><ArrowIcon direction="next" /></button>
+                <button type="button" className={`${styles.navButton} ${styles.navPrevious}`} onClick={() => move("previous")} aria-label="Previous product image"><ArrowIcon direction="previous" /></button>
+                <button type="button" className={`${styles.navButton} ${styles.navNext}`} onClick={() => move("next")} aria-label="Next product image"><ArrowIcon direction="next" /></button>
               </>
             )}
           </div>
-          <p className={styles.lightboxHelp}>Use ← → to browse · Click Zoom to inspect · Esc to close</p>
-        </div>
+        </FocusMode>
       )}
     </div>
   );

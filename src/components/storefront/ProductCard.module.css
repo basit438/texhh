@@ -7,6 +7,27 @@
   position: relative;
 }
 
+.media { position: relative; }
+
+.previewButton {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 88%);
+  transition: opacity var(--transition-fast), background var(--transition-fast);
+}
+
+.previewButton:hover { background: white; color: var(--color-accent); }
+
+@media (hover: hover) and (pointer: fine) {
+  .media:not(:hover, :focus-within) .previewButton { opacity: 0; }
+}
+
 .imageLink {
   display: block;
   border-radius: var(--radius-lg);
@@ -23,18 +44,18 @@
 .imageWrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 1.18;
 }
 
 .image {
   object-fit: contain;
-  padding: 12%;
+  padding: 9%;
   mix-blend-mode: multiply;
   transition: transform var(--transition-base);
   filter: contrast(1.065);
 }
 
-.card:hover .image {
+.media:hover .image {
   transform: scale(1.055);
 }
 
@@ -64,7 +85,7 @@
 }
 
 .content {
-  padding: 18px 3px 0;
+  padding: 14px 2px 0;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -121,7 +142,7 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-top: auto;
-  padding-top: var(--space-2);
+  padding-top: 2px;
 }
 
 .priceWrap {
@@ -177,7 +198,7 @@
   cursor: pointer;
 }
 
-.addToCartBtn:hover:not(:disabled) {
+.addToCartBtn:hover:not([aria-disabled="true"]) {
   background-color: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-on-ink);
@@ -188,7 +209,7 @@
   outline-offset: 2px;
 }
 
-.addToCartBtn:disabled {
+.addToCartBtn[aria-disabled="true"] {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -203,6 +224,63 @@
   border-color: var(--color-ink);
 }
 
+.preview {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(24px, 5vw, 80px);
+}
+
+.summary {
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 10px;
+}
+
+.summary h2 { font-size: clamp(1.4rem, 2.6vw, 2.4rem); letter-spacing: -.04em; }
+.summary p { color: var(--color-text-secondary); font-size: var(--text-sm); }
+.summary strong { font-size: var(--text-xl); font-weight: 550; }
+.previewActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin-top: 12px;
+}
+
+.previewActions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.previewActions button {
+  border-radius: var(--radius-full);
+  padding: 0 22px;
+  background: var(--color-ink);
+  color: white;
+}
+
+.previewActions button:hover { background: var(--color-accent); }
+
+@media (max-width: 720px) {
+  .preview {
+    --gallery-height: clamp(140px, 36dvh, 340px);
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 440px;
+    margin: auto;
+    gap: 16px;
+  }
+  .summary { gap: 6px; }
+  .previewActions { margin-top: 6px; }
+}
+
+@media (max-width: 720px) and (max-height: 720px) {
+  .preview { --gallery-thumbnails: none; }
+}
+
 /* Touch layouts give the name link a full target height. */
 @media (max-width: 1024px) {
   .nameLink {
@@ -215,6 +293,12 @@
     padding: var(--space-4);
   }
 
+  .imageWrap { aspect-ratio: 1; }
+  .previewButton {
+    right: 1px;
+    bottom: 1px;
+  }
+
   /* Long catalog names need a third line at phone widths. */
   .nameLink {
     -webkit-line-clamp: 3;
@@ -224,7 +308,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card:hover .image {
+  .media:hover .image {
     transform: none;
   }
 }

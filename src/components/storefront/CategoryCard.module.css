@@ -21,3 +21,10 @@
 .name { font-size: clamp(.9rem, 1.2vw, 1.125rem); font-weight: 500; }
 .card:hover .name { color: var(--color-accent); }
 .count { color: var(--color-text-muted); font-size: 13px; }
+
+@media (max-width: 640px) {
+  .card { flex-basis: calc((100% - 16px) / 3); min-width: 0; }
+  .imageWrap { height: clamp(70px, 22vw, 94px); margin-bottom: 10px; }
+  .name { font-size: clamp(.78rem, 3.7vw, .9rem); overflow-wrap: anywhere; }
+  .count { font-size: var(--text-xs); }
+}

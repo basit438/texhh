@@ -1,7 +1,7 @@
 .home {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(44px, 5vw, 84px);
+  gap: clamp(32px, 4vw, 64px);
 }
 
 .sectionHead {
@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: clamp(20px, 2.2vw, 32px);
+  margin-bottom: clamp(12px, 1.6vw, 24px);
 }
 
 .sectionTitle {
@@ -41,9 +41,37 @@
 }
 
 .productRow {
+  --gap: 20px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 40px 22px;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3 * var(--gap)) / 4);
+  gap: var(--gap);
+  padding: 5px;
+  margin: -5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-padding-inline: 5px;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+
+.productRow > article { scroll-snap-align: start; }
+
+.railControls { display: flex; gap: 4px; }
+.railControls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--color-bg-soft);
+  border-radius: 50%;
+  transition: background var(--transition-fast);
+}
+.railControls button:hover:not(:disabled) { background: var(--color-bg-alt); }
+.railControls button:disabled { color: var(--color-text-muted); opacity: .5; cursor: default; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .productRow { scroll-behavior: smooth; }
 }
 
 .builder {
@@ -105,11 +133,14 @@
 .assuranceLine a:hover { color: var(--color-accent); }
 
 @media (max-width: 900px) {
-  .productRow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
+  .productRow { --gap: 14px; grid-auto-columns: calc((100% - var(--gap)) / 2); }
   .categoryRow { justify-content: safe center; }
 }
 
 @media (max-width: 640px) {
+  .categoryRow { gap: 8px; padding: 5px; margin: -5px; }
+  .categoryRow:has(> :nth-child(4)) { margin-right: calc(-1 * var(--container-padding)); }
+  .sectionTitle { font-size: clamp(1.3rem, 6.3vw, 1.5rem); }
   .builder {
     padding: 36px 20px 54vw;
     background: linear-gradient(#030406, transparent 48%) bottom / 100% 62vw no-repeat,
