@@ -24,7 +24,7 @@ The admin is deliberately different: it is an **operations console**, not a mark
 
 ## Storefront implementation
 
-- **Header**: light frosted pill with centered Shop, Build a PC and Search links, followed by Cart and Menu. It tucks away on downward scroll and returns on upward scroll or keyboard focus. On narrow screens, Menu contains the shopping and search links. The expanded panel uses locally hosted Newsreader for navigation only.
+- **Header**: muted charcoal frosted pill with centered Shop, Build a PC and Search links, followed by Cart and Menu. It tucks away on downward scroll and returns on upward scroll or keyboard focus. On narrow screens, Menu contains the shopping and search links. The expanded panel uses locally hosted Newsreader for navigation only.
 - Menu and Search expand within the bar. Outside interaction dismisses the panel; Escape returns focus to Menu. The `/` shortcut opens predictive search outside form fields and dialogs. Search submits to `/products?search=…`.
 - `/search` remains as a legacy direct route; nothing in the storefront navigates to it.
 - **Homepage**: one spotlight with an Embla photo gallery, shopping help, image-led categories, one curated rail excluding the spotlight, then the PC Builder campaign. Only the specific campaign close-up uses a bleed crop. Other photos are contained.

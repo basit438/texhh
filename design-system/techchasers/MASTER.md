@@ -137,7 +137,7 @@ Prefer whitespace and alignment over borders, nested cards, tinted panels, and s
 
 One compact commerce row. There is no second navigation tier at any width.
 
-- Reserve 76px for a centered 56px light frosted bar. Keep the near-black surface and 32px corners for expanded navigation and search. Hide the closed bar on downward scroll past the top and restore it on upward scroll or keyboard focus.
+- Reserve 76px for a centered 56px muted charcoal frosted bar. Keep the near-black surface and 32px corners for expanded navigation and search. Hide the closed bar on downward scroll past the top and restore it on upward scroll or keyboard focus.
 - Desktop: TechChasers, a centered group (Shop, Build a PC, Search), then Cart and a quiet Menu button. Through 660px, keep the wordmark, Cart and Menu; move the remaining links inside.
 - Expand the same surface for navigation or predictive search. Animate width for 650ms, then height for 650ms starting 120ms after width. Reveal links over 1s with 60ms stagger. Skip motion for reduced-motion preferences.
 - Keep the collapsed panel inert. Dismiss on outside interaction or Escape; Escape returns focus to Menu. The `/` shortcut opens search. Show real catalog categories before a query and suggestions as the customer types.
