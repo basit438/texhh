@@ -3,12 +3,21 @@
   margin-inline: auto;
 }
 
-/* Keep the field in view when the on-screen keyboard shortens the dialog. */
-:global(dialog) .form {
-  display: flex;
-  flex-direction: column;
-  max-height: calc(100cqh - 10px);
+
+.inline { color: white; }
+.inline .field { border-bottom: 1px solid #ffffff50; }
+.inline .field .input {
+  padding: 6px 48px 10px 0;
+  color: white;
+  caret-color: white;
+  text-align: left;
+  font-size: clamp(20px, 4vw, 32px);
 }
+.inline .input::placeholder { color: #ccc; }
+.inline .field:focus-within { box-shadow: inset 0 -1px white; }
+.inline .clear, .inline .price, .inline .status, .inline .seeAll, .inline .item[aria-selected="true"] .name { color: white; }
+.inline .item:is(:hover, [aria-selected="true"]), .inline .clear:hover { background: #ffffff20; }
+.inline .results[data-open="true"] { max-height: none; }
 
 .field {
   flex: none;
@@ -17,7 +26,7 @@
   align-items: center;
 }
 
-.field .input[type="text"] {
+.input[type="text"] {
   width: 100%;
   min-width: 0;
   padding: var(--space-2) 44px;
@@ -47,6 +56,7 @@
 .clear {
   position: absolute;
   right: 0;
+  font-size: 14px;
   display: grid;
   place-items: center;
   width: 44px;
@@ -60,22 +70,15 @@
   background: var(--color-bg-alt);
 }
 
-/* Reserve one short list as the centered field rises. Fetches shouldn't move it. */
-.results {
-  height: 0;
-  overflow: hidden;
-  opacity: 0;
-  transition: height var(--transition-slow), padding-top var(--transition-slow), opacity var(--transition-base);
-}
-
+.results[data-open="false"] { display: none; }
 .results[data-open="true"] {
-  height: 20rem;
-  padding-top: var(--space-5);
+  padding-top: 12px;
+  max-height: min(410px, 56dvh);
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  opacity: 1;
+  animation: suggest 240ms var(--ease-out);
 }
+@keyframes suggest { from { opacity: 0; transform: translateY(-6px); } }
 
 .status {
   text-align: center;

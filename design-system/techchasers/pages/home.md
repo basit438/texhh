@@ -11,14 +11,13 @@ Orient a new visitor, expose the major shopping paths, and move them into a cata
 The homepage is four primary moments, in this order, plus one slim reassurance line. Nothing else belongs on it.
 
 1. Global header.
-2. **Featured product hero.** One product, one concise title, one short supporting line, the price when available, and no more than two actions (`Shop`, `View products`). The product image is the dominant element and sits in the wider grid track. No eyebrow, no specification rail, no separate `View featured product` bubble, no explanatory paragraph.
+2. **Featured product hero.** One model, variant, price and `View product` action. A swipeable photo stage with keyboard controls, no autoplay and no duplicate spotlight in the collection. Shipping, returns, tracking and help follow the stage in a slim row.
 3. **Visual category row.** A small number (max six) of image-led destinations with compact labels and product counts. No descriptive category cards.
 4. **One curated product collection** (`Popular right now`) using the standard Product Card in `discoveryOnly` mode. One collection only — the second `Recently Added` rail is removed and must not return.
 5. **PC Builder campaign.** One visual banner: one headline, one short sentence, one `Start a build` action. No instructional cards, no component-slot metadata paragraph.
-6. **Reassurance strip.** Shipping, payment, and warranty as one slim line above the footer. Never three paragraph cards.
-7. Compact footer.
+6. Compact footer.
 
-The hero is a two-column stage on a `--color-bg-soft` surface: copy in a 5/12 track, product media in a 7/12 track, sized to its content with no dead zone. Below 900px it stacks copy then image. Long catalog names use the controlled long-title treatment (reduced size, clamped to three lines) so the hero never becomes a text wall.
+The neutral hero uses a 46/54 split and stacks at 740px. A designated close-up may bleed to the edge; contain ordinary product images. Reduce the type scale for long models.
 
 ## Keep from the current page
 

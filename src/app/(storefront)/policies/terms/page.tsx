@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
-import PolicyLayout, { Todo } from "../PolicyLayout";
+import PolicyLayout from "../PolicyLayout";
 
 export const metadata: Metadata = pageMetadata({
   title: "Terms of Service",
@@ -16,11 +16,8 @@ export default function TermsPage() {
       updated="23 August 2026"
     >
       <p>
-        These terms govern your use of this website and any order you place on it. The site is
-        operated by <Todo>registered business/legal entity name</Todo> (&ldquo;we&rdquo;,
-        &ldquo;us&rdquo;),
-        registered at <Todo>registered business address</Todo>, GSTIN{" "}
-        <Todo>GST identification number</Todo>. By placing an order you accept these terms.
+        These terms govern your use of this website and any order you place on it. The registered
+        operator’s name, address and GSTIN haven’t been published. By placing an order you accept these terms.
       </p>
 
       <h2>Eligibility and accounts</h2>
@@ -114,8 +111,7 @@ export default function TermsPage() {
 
       <h2>Governing law</h2>
       <p>
-        These terms are governed by the laws of India, and the courts at{" "}
-        <Todo>city of jurisdiction</Todo> have exclusive jurisdiction over any dispute.
+        These terms are governed by the laws of India. The city of jurisdiction hasn’t been specified.
       </p>
 
       <h2>Changes</h2>

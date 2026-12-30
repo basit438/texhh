@@ -98,6 +98,7 @@ function FilterControls({ filters, categories, onApply }: {
               <label className={styles.field}>
                 Category
                 <select
+                  name="category"
                   disabled={!categories}
                   value={selected?.slug || draft.category}
                   onChange={event => setDraft({ ...draft, category: event.target.value })}
@@ -111,6 +112,7 @@ function FilterControls({ filters, categories, onApply }: {
               </label>
               <label className={styles.stock}>
                 <input
+                  name="inStock"
                   type="checkbox"
                   checked={draft.inStock === "true"}
                   onChange={event => setDraft({ ...draft, inStock: event.target.checked ? "true" : "" })}
@@ -125,7 +127,8 @@ function FilterControls({ filters, categories, onApply }: {
                     inputMode="decimal"
                     min="0"
                     step="any"
-                    placeholder="0"
+                    name="minPrice"
+                    placeholder="0…"
                     value={draft.minPrice}
                     onChange={event => setDraft({ ...draft, minPrice: event.target.value })}
                   />
@@ -137,7 +140,8 @@ function FilterControls({ filters, categories, onApply }: {
                     inputMode="decimal"
                     min={draft.minPrice || 0}
                     step="any"
-                    placeholder="Any"
+                    name="maxPrice"
+                    placeholder="Any…"
                     value={draft.maxPrice}
                     onChange={event => setDraft({ ...draft, maxPrice: event.target.value })}
                   />
@@ -256,7 +260,7 @@ export default function ProductsContent() {
           <div className={styles.toolbar}>
             <FilterControls filters={filters} categories={categories} onApply={update} />
             <div className={styles.sort}>
-              <select value={sort} onChange={event => update({ sort: event.target.value })} aria-label="Sort products">
+              <select name="sort" value={sort} onChange={event => update({ sort: event.target.value })} aria-label="Sort products">
                 {SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">

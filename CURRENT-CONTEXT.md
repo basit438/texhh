@@ -1,6 +1,6 @@
 # TechChasers — Current implementation context
 
-Last updated: 2026-09-01 (clean storefront pass)
+Current pass: expanding navigation and interactive PC configuration.
 
 Use this as a short resume point. For UI work, the authoritative design rules are in [`docs/storefront-redesign/README.md`](docs/storefront-redesign/README.md), not this status document.
 
@@ -15,27 +15,26 @@ The admin is deliberately different: it is an **operations console**, not a mark
 ## Current UI foundations
 
 - Global tokens live in `src/app/globals.css` and are documented in `design-system/techchasers/MASTER.md`.
-- Typography: **Inter only**. `src/app/layout.tsx` loads Inter (400/500/600/700) and nothing else. `--font-heading` and `--font-display` are aliases of `--font-body`; the ~60 CSS-module rules that still say `var(--font-heading)` therefore render Inter. Do not repoint those aliases at a second family and do not reintroduce Manrope. The prior recursive font custom-property bug is fixed; do not reintroduce semantic variables that reference themselves.
-- Global heading scale is restrained: `h1 clamp(1.75rem, 2.6vw, 2.25rem)`, `h2 clamp(1.5rem, 2.2vw, 2rem)`, `h3 1.125rem`, all weight 600. Larger display type exists only in the homepage hero.
+- Typography: self-hosted variable DM Sans via `next/font/local` in `src/app/layout.tsx`. Body, heading and display aliases share the same face.
+- Global heading scale is restrained: `h1 clamp(1.75rem, 2.6vw, 2.25rem)`, `h2 clamp(1.5rem, 2.2vw, 2rem)`, `h3 1.125rem`, all weight 600. The homepage hero, PC Builder heading and expanded menu use larger type.
 - The global `.eyebrow` utility is deleted, and every storefront uppercase eyebrow label is gone (homepage sections, PC Builder, account, policies). Do not add them back.
-- Key tokens: white canvas `#FFFFFF`, soft surface `#F5F6F8`, ink `#101114`, border `#D8DCE3`, action blue `#1428A0`.
-- `--header-height` now tracks the real header: `64px` desktop, `60px` ≤1024, `56px` ≤640, `100px` ≤479. `--sticky-offset` and `scroll-padding-top` derive from it.
+- White canvas, neutral image wells, ink actions, blue links and focus. See `src/app/globals.css`.
+- `--header-height`: 76px including spacing around the 56px bar.
 - Use semantic CSS tokens rather than raw page-level colors. Preserve 44px minimum targets for active controls.
 
 ## Storefront implementation
 
-- **Header** is one compact row (`Header.tsx` / `Header.module.css`): logo, persistent search, `Products` and `Build a PC` inline above 1024px, then account, cart, and `Menu`. The old second navigation row, the `All Categories` dropdown, and the `Mobiles`/`Computers`/`Accessories` inline links are gone; categories live in the `Menu` drawer. Measured: 65px at 1440 (was 109px), 61px at 768–1024, 105px at 375 (was 117px). Below 480px the bar adds one full-width search row; the 44px-target rule on two stacked rows is what sets that ~105px floor.
-- The `Menu` drawer is a labelled dialog: locks background scroll, moves focus to its close button on open, closes on Escape or backdrop, and restores focus to the trigger.
-- Search is a continuously visible field on every width. Focus uses a quiet neutral border (`--color-text-secondary`), never a blue glow. `SearchBar` returns debounced suggestions in a compact anchored dropdown with loading and no-result states; Escape dismisses it in every state; submitting routes to `/products?search=…`. Do not reintroduce a search icon, modal, overlay, or full-screen mobile search surface.
+- **Header**: light frosted pill with centered Shop, Build a PC and Search links, followed by Cart and Menu. It tucks away on downward scroll and returns on upward scroll or keyboard focus. On narrow screens, Menu contains the shopping and search links. The expanded panel uses locally hosted Newsreader for navigation only.
+- Menu and Search expand within the bar. Outside interaction dismisses the panel; Escape returns focus to Menu. The `/` shortcut opens predictive search outside form fields and dialogs. Search submits to `/products?search=…`.
 - `/search` remains as a legacy direct route; nothing in the storefront navigates to it.
-- **Homepage** is exactly four moments plus one slim reassurance line: featured-product hero, category row, one curated collection (`Popular right now`), PC Builder campaign. The `Recently Added` rail, the three builder instruction cards, and the three reassurance cards are deleted. Four `<section>` elements remain on the route. Document height at 1440px went from 3814px to 2344px; at 375px from 5611px to 2823px. The hero is 480px at 1440 and 512px at 375 (was 660px / 637px).
-- `HeroBanner` is a two-column stage: copy in a 5/12 track, product media in a 7/12 track, sized to content. Titles over 40 characters use a reduced size clamped to three lines.
+- **Homepage**: one spotlight with an Embla photo gallery, shopping help, image-led categories, one curated rail excluding the spotlight, then the PC Builder campaign. Only the specific campaign close-up uses a bleed crop. Other photos are contained.
+- **PC Builder**: lazy-loaded Three.js cutaway with component picking and exploded view. The eight build steps work independently of WebGL. Stock, compatibility and pricing come from the catalog and existing checks, not the illustration. Review build opens a summary dialog.
 - **Product cards** are borderless — a rounded `--color-bg-soft` image well, then text. Catalog add-to-cart is a secondary (bordered) control. `discoveryOnly` cards render no stock messaging, no add-to-cart, and no Signal Rail. The name link carries the line clamp so it is a real 44px target below the desktop breakpoint.
-- The Signal Rail renders on the product detail page. It does **not** render on any product card today: homepage cards suppress it by contract, and `/api/products` excludes `specifications` from list responses (pre-existing `.select('-description -specifications')`), so catalog cards never had spec data. The `ProductCard` rail code is retained for a future list surface that does select specs.
-- **Product detail** order is fixed: gallery, identity, price, purchase action, reassurance, details. The tinted price card, the stock status pills, and the duplicate savings line are replaced by plain text. Specifications show 6 with a quiet text disclosure control; rows are hairline-separated.
+- The detail page uses the Signal Rail when no short description is available. It does **not** render on any product card today: homepage cards suppress it by contract, and `/api/products` excludes `specifications` from list responses (pre-existing `.select('-description -specifications')`), so catalog cards never had spec data. The `ProductCard` rail code is retained for a future list surface that does select specs.
+- **Product detail** shares one request-scoped product read between metadata, JSON-LD and rendered content. Order is fixed: gallery, identity, price, purchase action, reassurance, details. The tinted price card, the stock status pills, and the duplicate savings line are replaced by plain text. Specifications show 6 with a quiet text disclosure control; rows are hairline-separated.
 - **Cart and checkout** keep every workflow and validation path. Removed: the free-shipping progress bar, tinted summary/review panels, numeric prefixes on step headings, and instructional prose. Labels are sentence case (`Cart`, `Order summary`, `Total`, `Shipping`, `Checkout`, `Secure checkout`).
 - **Footer** is low weight: wordmark plus two link groups and one legal row. The brand paragraph, the assurance rows, and the four hardcoded `?category=smartphones|laptops|accessories` links (which pointed at slugs that do not exist in this catalog) are gone.
-- Ornamental `→`/`←` glyphs are removed from labels across the storefront. The account order-row chevron and the gallery lightbox key hints are intentional exceptions.
+- Loading placeholders follow the layout on home, catalog, product detail, PC Builder and checkout.
 
 ## Admin implementation
 
@@ -50,14 +49,14 @@ The admin is deliberately different: it is an **operations console**, not a mark
 A dedicated responsive/finish pass has been applied across the storefront. The rules below are now load-bearing; do not undo them without replacing the behaviour.
 
 - `globals.css` defines `--header-height` and `--sticky-offset`. Sticky columns use `var(--sticky-offset)` instead of a hard-coded `84px`, and `html` sets `scroll-padding-top` so focused content is never hidden under the header.
-- Below 768px every `input`/`select`/`textarea` is forced to 16px so iOS Safari does not zoom the viewport on focus. This is why the header search field is 48px tall at and below 1024px: a 44px submit button plus a 16px input does not fit in less. That height is the floor on the ~105px mobile header — do not shrink one without the other.
+- Keep mobile form controls at 16px to avoid unwanted zoom.
 - Mobile action bars declare `data-mobile-action-bar="compact" | "wide"`. `globals.css` uses `body:has(...) > footer` to reserve exactly the bar's height so a fixed bar can never sit on top of the last footer row. A new bar must set this attribute.
 - Every `fr`-based grid track uses `minmax(0, …)`. A scroller such as the gallery thumb rail otherwise propagates its min-content width upward; that was producing real horizontal page scroll on `/products/[slug]` at 375px.
 - No customer-visible text renders below 12px, and interactive controls are at least 44px below the desktop breakpoint. Inline text links inside prose are the intended exception.
 
 ### Per-surface mobile structure
 
-- **Hero**: the stage is a CSS grid that collapses to one column at 900px (copy, then product image). The old absolutely positioned showcase is gone, so it can no longer overlap the CTA row.
+- **Hero**: the stage is a CSS grid that collapses to one column at 740px (copy, then product image). The old absolutely positioned showcase is gone, so it can no longer overlap the CTA row.
 - **Product detail**: breadcrumbs collapse to one back link below 768px, specifications stack label-over-value, and the bottom purchase bar is only mounted once the in-page `Add to cart` scrolls out of view (`IntersectionObserver`). It previously rendered always and carried `aria-hidden` around a focusable button.
 - **Cart**: a safe-area-aware `Checkout` bar with the live order total appears at 900px and below.
 - **PC Builder**: below 900px the desktop summary column is removed and replaced by a bottom build bar that opens a full build sheet. The sheet closes on Escape, locks background scroll, and restores focus to its trigger. Build slots are real `<button>` elements rather than `role="button"` divs.
@@ -67,7 +66,8 @@ A dedicated responsive/finish pass has been applied across the storefront. The r
 ## Known gaps and cautions
 
 - Several admin list/dashboard fetch paths still swallow errors. Do not represent a failed request as zero data; add explicit retryable error states when touching those routes.
-- The `Menu` drawer moves focus in and restores it on close but does not trap Tab inside itself. Tab order continues past it into the page behind the backdrop.
+- Configure `SUPPORT_EMAIL` at build time. Supply and verify business identity, GSTIN, registered address, jurisdiction, return and damage deadlines, return costs, refund and response times, and retention periods before publishing. Do not treat example values as approved policy.
+- Correct the Ryzen 9 7950X image (currently a watch) and missing component photography at the catalog source.
 - Pre-existing dead code left in place deliberately (not created by this pass): `src/components/ui/Reveal.tsx` is unreferenced, `ProductCard.tsx` re-exports `getProductSignalRail` with no consumer, and `Toast.module.css` defines unused `successIcon`/`errorIcon`/`infoIcon` classes.
 - Long catalog names still clamp with an ellipsis on the name link (two lines, three below 640px). The image link above carries the full name in its `aria-label`, so the product is never unreachable.
 - `/admin`, `/checkout`, and `/account` all redirect to login without a session, so their rendered responsive pass is still outstanding. The CSS and markup changes for those routes are in place but have only been verified by build and static reading.
@@ -77,9 +77,11 @@ A dedicated responsive/finish pass has been applied across the storefront. The r
 
 ## Verification baseline
 
-Latest checks (clean storefront pass):
+Product gallery pass: production build and lint (five pre-existing warnings); production storefront checked against public catalog data. No authenticated checkout or payment test.
 
-- `npm run build` — passes. Note: the Turbopack build fetches Inter from Google Fonts and fails hard on a transient network error. Retry before investigating; it is not a code fault.
+Earlier clean storefront baseline:
+
+- `npm run build` — passes. This pass still depended on Google Fonts; the current font is local.
 - `npm run lint` — no errors; one existing warning in `src/lib/db.ts` about an unused eslint-disable directive.
 - Rendered against a production build (`npm run build && npm start`) at 375, 768, 1024, and 1440px: home, `/products`, `/products?search=…`, `/products/[slug]`, `/cart` (seeded), `/pc-builder`, `/search`, `/auth/login`, `/policies/shipping`. Every width and route: no horizontal page scroll, no text below 12px, no interactive control under 44px below the desktop breakpoint outside inline prose links.
 - Interaction verified against the production build: header search suggestions (4 results for `iqoo`), no-result state, Escape dismissal, quiet neutral focus border; menu drawer open/Escape/focus-restore/scroll-lock; product specifications 6 → 35 → 6 with `aria-expanded` toggling; mobile purchase bar mounts only while the in-page `Add to cart` is off screen (never both at once).

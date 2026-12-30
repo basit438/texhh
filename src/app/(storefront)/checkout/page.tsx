@@ -8,7 +8,6 @@ import { apiFetch } from "@/lib/api";
 import { useCartValidation } from "@/hooks/useCartValidation";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/Toast";
-import LoadingState from "@/components/ui/LoadingState";
 import StatusNotice from "@/components/ui/StatusNotice";
 import { formatPrice } from "@/lib/utils";
 import styles from "./page.module.css";
@@ -311,8 +310,20 @@ export default function CheckoutPage() {
 
   if (authLoading || items.length === 0) {
     return (
-      <div className="container" style={{ padding: "var(--space-12) 0" }}>
-        <LoadingState label="Preparing checkout" detail="Checking your cart and authentication." />
+      <div className={styles.page} role="status">
+        <span className="sr-only">Preparing checkout…</span>
+        <div className="container" aria-hidden="true">
+          <div className={`skeleton ${styles.loadingTitle}`} />
+          <div className={styles.layout}>
+            <div className={styles.loadingFields}>
+              <span className="skeleton" />
+              <span className="skeleton" />
+              <span className="skeleton" />
+              <span className="skeleton" />
+            </div>
+            <div className={`skeleton ${styles.loadingSummary}`} />
+          </div>
+        </div>
       </div>
     );
   }

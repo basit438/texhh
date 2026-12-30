@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
-import PolicyLayout, { Todo } from "../PolicyLayout";
+import PolicyLayout from "../PolicyLayout";
 
 export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy",
@@ -17,9 +17,7 @@ export default function PrivacyPage() {
     >
       <p>
         This policy explains what we collect when you use this site, why we collect it, and what
-        you can ask us to do with it. The data controller is{" "}
-        <Todo>registered business/legal entity name</Todo>, contactable at{" "}
-        <Todo>support email address</Todo>.
+        you can ask us to do with it. See <a href="/policies/contact">contact options</a> for privacy questions.
       </p>
 
       <h2>What we collect</h2>
@@ -79,10 +77,9 @@ export default function PrivacyPage() {
 
       <h2>How long we keep it</h2>
       <p>
-        Order records are kept for <Todo>retention period, e.g. 8 years</Todo> to satisfy tax and
-        accounting requirements. Account data is kept while your account is open. Request
-        letters and support emails are kept for{" "}
-        <Todo>support correspondence retention period</Todo>.
+        We keep order records for tax and accounting requirements. We keep account data
+        while your account is open. Specific retention periods for order records and support
+        correspondence haven’t been published.
       </p>
 
       <h2>Security</h2>
@@ -95,9 +92,7 @@ export default function PrivacyPage() {
       <h2>Your rights</h2>
       <p>
         You can ask us to show you the data we hold about you, correct it, or delete it. Some
-        data must be retained for tax purposes even after an account is closed. Write to{" "}
-        <Todo>support email address</Todo> and we will respond within{" "}
-        <Todo>data request response time, e.g. 30 days</Todo>.
+        data must be retained for tax purposes even after an account is closed. See <a href="/policies/contact">contact options</a>.
       </p>
 
       <h2>Children</h2>

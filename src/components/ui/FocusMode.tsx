@@ -13,6 +13,7 @@ interface FocusModeProps {
 
 export default function FocusMode({ label, children, onClose, wide }: FocusModeProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const origin = useRef(pathname);
 
@@ -42,6 +43,16 @@ export default function FocusMode({ label, children, onClose, wide }: FocusModeP
     };
   }, []);
 
+  async function dismiss() {
+    const node = dialog.current;
+    if (!node || node.dataset.closing) return;
+    node.dataset.closing = "true";
+    // An empty animation list (including disabled CSS) must still close the dialog.
+    const animations = panel.current?.getAnimations() ?? [];
+    await Promise.allSettled(animations.map(animation => animation.finished));
+    if (node.open) onClose();
+  }
+
   return (
     <dialog
       className={styles.focus}
@@ -50,16 +61,18 @@ export default function FocusMode({ label, children, onClose, wide }: FocusModeP
       onCancel={event => {
         event.preventDefault();
         event.stopPropagation();
-        onClose();
+        void dismiss();
       }}
-      onClick={event => { if (event.target === event.currentTarget) onClose(); }}
+      onClick={event => { if (event.target === event.currentTarget) void dismiss(); }}
     >
-      <button type="button" className={styles.close} aria-label={`Close ${label.toLowerCase()}`} onClick={onClose}>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M5 5l14 14M19 5 5 19" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-        </svg>
-      </button>
-      <div className={wide ? styles.wide : styles.content}>{children}</div>
+      <div ref={panel} className={wide ? styles.wide : styles.content}>
+        <button type="button" className={styles.close} aria-label={`Close ${label.toLowerCase()}`} onClick={dismiss}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 5l14 14M19 5 5 19" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+          </svg>
+        </button>
+        <div className={styles.scroll}>{children}</div>
+      </div>
     </dialog>
   );
 }

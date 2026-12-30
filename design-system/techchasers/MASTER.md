@@ -49,13 +49,13 @@ Use semantic tokens in components. The existing token names may remain during mi
 | Canvas | `--color-bg` | `#FFFFFF` | Page background |
 | Subtle surface | `--color-bg-soft` | `#F5F6F8` | Product image wells, grouped content |
 | Muted surface | `--color-bg-alt` | `#ECEFF3` | Selected/filter/step surfaces |
-| Raised surface | `--color-surface` | `#FFFFFF` | Header, summary, modal |
+| Raised surface | `--color-surface` | `#FFFFFF` | Summary, modal |
 | Ink | `--color-ink` | `#101114` | Primary text and dark actions |
 | Secondary text | `--color-text-secondary` | `#4B5563` | Supporting copy |
 | Muted text | `--color-text-muted` | `#667085` | Metadata that passes contrast on white and soft surfaces |
 | Border | `--color-border` | `#D8DCE3` | Controls and strong dividers |
 | Soft border | `--color-border-light` | `#E9EBEF` | Section and card separation |
-| Action blue | `--color-accent` | `#1428A0` | Links, focus, selected states, key highlights |
+| Action blue | `--color-accent` | `#0066CC` | Links, focus, selected states, key highlights |
 | Action hover | `--color-accent-hover` | `#0E1E7A` | Hover/pressed action |
 | Action tint | `--color-accent-subtle` | `#F0F3FF` | Selected state background |
 | Success | `--color-success` | `#18794E` | In stock, complete, paid |
@@ -75,11 +75,11 @@ Rules:
 
 ### Typography
 
-One family. Load Inter through `next/font` with a raw face variable and semantic family tokens; never point a semantic font custom property back to itself. `--font-heading` and `--font-display` remain as aliases of `--font-body` so existing rules keep working — do not repoint them at a second family.
+Load variable DM Sans through `next/font/local` with a raw face variable and semantic family tokens; never point a semantic font custom property back to itself. `--font-heading` and `--font-display` remain as aliases of `--font-body` so existing rules keep working — do not repoint them at a second family.
 
-- Inter, weights 400–600: logo, headings, navigation, body, controls, prices, specs, tables, and metadata.
+- DM Sans, weights 400–600: headings, navigation, body, controls, prices, specs, tables, and metadata.
 - Weight `700` is reserved for a truly primary headline or price. Prefer `400`, `500`, and `600`.
-- Manrope is removed from the rendered UI. Do not reintroduce a display face, Outfit, Fraunces, or serif/italic display treatments.
+- Expanded navigation alone uses locally hosted Newsreader at 44px, scaling down on small screens. Season requires a licensed webfont.
 
 Type scale:
 
@@ -137,17 +137,14 @@ Prefer whitespace and alignment over borders, nested cards, tinted panels, and s
 
 One compact commerce row. There is no second navigation tier at any width.
 
-- 60–68px white header with a soft bottom divider; sticky from the first pixel.
-- One row: logo, persistent search, at most two inline destinations (`Products`, `Build a PC`), then account, cart, and `Menu`.
-- Search is a continuously visible field with the placeholder `Search for products`. Focus uses a quiet neutral border — never a blue rectangle or glow. Suggestions render in a compact anchored dropdown with loading, no-result, and error states, and submitting routes to `/products?search=…`. Do not reintroduce a search icon, modal, overlay, or full-screen mobile search surface.
-- Lower-priority category navigation lives in the `Menu` drawer, not in the bar. The drawer is a labelled dialog: it locks background scroll, moves focus to its close button, closes on Escape or backdrop click, and restores focus to the trigger.
-- Category labels come from real catalog taxonomy.
-- Cart count has an accessible label. Icon targets are at least 44×44px.
-- Below 480px the bar may add one full-width search row; the result must stay near 100px, well under the retired two-tier header.
+- Reserve 76px for a centered 56px light frosted bar. Keep the near-black surface and 32px corners for expanded navigation and search. Hide the closed bar on downward scroll past the top and restore it on upward scroll or keyboard focus.
+- Desktop: TechChasers, a centered group (Shop, Build a PC, Search), then Cart and a quiet Menu button. Through 660px, keep the wordmark, Cart and Menu; move the remaining links inside.
+- Expand the same surface for navigation or predictive search. Animate width for 650ms, then height for 650ms starting 120ms after width. Reveal links over 1s with 60ms stagger. Skip motion for reduced-motion preferences.
+- Keep the collapsed panel inert. Dismiss on outside interaction or Escape; Escape returns focus to Menu. The `/` shortcut opens search. Show real catalog categories before a query and suggestions as the customer types.
 
 ### Buttons and links
 
-Labels are direct: `Shop`, `Learn more`, `View products`, `Start a build`, `Add to cart`, `Checkout`. No ornamental `→`/`←` glyphs inside labels.
+Labels are direct: `Shop`, `Learn more`, `View products`, `Start a build`, `Add to cart`, `Checkout`. Use directional arrows for navigation, separate from button text.
 
 - Primary: dark ink fill with white text. Use for the page’s decisive action — one per view.
 - Accent: blue fill with white text. Use for selected/transactional emphasis, not alongside another equally strong action.
@@ -210,8 +207,8 @@ Every data-driven surface defines loading, empty, error, ready, and relevant suc
 Use CSS transitions already supported by the project. Do not add GSAP, Framer Motion, or another animation dependency for this redesign.
 
 - Hover/focus/selection: 120–180ms.
-- Drawer, menu, modal: 180–240ms.
-- Optional first-view hero entrance: opacity plus at most 8px translation, 280–360ms, once.
+- Drawer and modal: 260ms entrance, 145ms dismissal. For the menu see Header and navigation.
+- Hero: a single settling movement without hiding the image or text. Embla handles dragging and previous/next controls without autoplay.
 - Animate `transform` and `opacity`, not layout dimensions.
 - No parallax, continuous marquees, drifting product plates, spring rotation, or universal scroll reveals.
 - Under `prefers-reduced-motion: reduce`, render the final state immediately and retain only essential feedback.
@@ -241,7 +238,7 @@ Use the customer’s vocabulary: products, categories, cart, checkout, parts, bu
 
 ## Reference translation
 
-- `docs/storefront-redesign/CLEAN-STOREFRONT-IMPLEMENTATION-PROMPT.md`: the executed simplification brief. Where it and this file disagree on density, typography, hero composition, or header height, the brief's contract is what shipped and this file has been updated to match it.
+- `docs/storefront-redesign/CLEAN-STOREFRONT-IMPLEMENTATION-PROMPT.md`: the executed simplification brief. Where it and this file disagree on density, typography, hero composition, or header height, the later product gallery pass documented here takes precedence.
 - `references/hero.md`: retain the clear hero hierarchy, responsive category access, product-led image, and paired primary/secondary actions. Do not adopt Tailwind, shadcn, Framer Motion, gradient text, glass effects, irregular corner cutouts, or its generic sample taxonomy.
 - Apple, Samsung, and Tesla: learn the discipline — one dominant idea per viewport, product imagery over explanatory copy, short headlines, restrained actions, compact neutral type. Do not copy their branding, assets, layouts, fonts, or marketing language.
 - `references/checkout.md`: retain the three-step progression, visible labels, persistent order summary, shipping/payment choices, skeletons, and security reassurance. Adapt payment to existing Razorpay, cash-on-delivery, and bank-transfer behavior; do not collect card data directly.
@@ -252,7 +249,7 @@ Use the customer’s vocabulary: products, categories, cart, checkout, parts, bu
 The redesigned surface is not complete until all applicable checks pass:
 
 - Real catalog content exercises long names, missing images, discounts, low/out-of-stock, and missing specs.
-- The header is one compact row with search continuously visible, and no page reintroduces a second navigation tier.
+- The header is one compact row. Search opens inside it, with no second navigation tier.
 - No storefront section reads like a paragraph-heavy explainer, and each marketing viewport has one obvious dominant idea.
 - Loading, empty, error, ready, disabled, and success states are visible and recoverable.
 - Keyboard order follows visual order; focus is never hidden by sticky UI.

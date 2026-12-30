@@ -5,24 +5,27 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { apiUrl, readListResponse } from "@/lib/api";
+import { optimizeImageUrl } from "@/lib/image";
 import { formatPrice } from "@/lib/utils";
 import type { IProduct } from "@/types";
 import styles from "./SearchBar.module.css";
 
 interface SearchBarProps {
   autoFocus?: boolean;
-  onClose?: () => void;
+  inline?: boolean;
+  onNavigate?: () => void;
 }
 
 const MAX_SUGGESTIONS = 4;
 
-export default function SearchBar({ autoFocus, onClose }: SearchBarProps) {
+export default function SearchBar({ autoFocus, inline, onNavigate }: SearchBarProps) {
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<IProduct[] | "loading" | "error">("loading");
   const [activeIndex, setActiveIndex] = useState(-1);
   const [dismissed, setDismissed] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
+
   const router = useRouter();
   const term = query.trim();
   const showResults = !dismissed && term.length > 0;
@@ -62,11 +65,21 @@ export default function SearchBar({ autoFocus, onClose }: SearchBarProps) {
     setActiveIndex(-1);
   }
 
+  function dismiss() {
+    setDismissed(true);
+    setActiveIndex(-1);
+  }
+
+  function finishSearch() {
+    dismiss();
+    onNavigate?.();
+  }
+
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!term) return;
     const product = results[activeIndex];
-    onClose?.();
+    finishSearch();
     router.push(product ? `/products/${product.slug}` : searchHref);
   }
 
@@ -74,11 +87,7 @@ export default function SearchBar({ autoFocus, onClose }: SearchBarProps) {
     if (event.nativeEvent.isComposing) return;
     if (event.key === "Escape") {
       event.preventDefault();
-      if (onClose) onClose();
-      else {
-        setDismissed(true);
-        setActiveIndex(-1);
-      }
+      dismiss();
       return;
     }
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
@@ -102,17 +111,29 @@ export default function SearchBar({ autoFocus, onClose }: SearchBarProps) {
   }
 
   return (
-    <form role="search" className={styles.form} onSubmit={handleSubmit} autoComplete="off">
+    <form
+      role="search"
+      className={inline ? styles.inline : styles.form}
+      onSubmit={handleSubmit}
+      onBlur={event => {
+        if (!inline) return;
+        if (!event.currentTarget.contains(event.relatedTarget)) dismiss();
+      }}
+      autoComplete="off"
+    >
       <div className={styles.field}>
         <input
+          name="search"
+          aria-keyshortcuts={inline ? "/" : undefined}
           ref={input}
           className={styles.input}
           type="text"
           enterKeyHint="search"
-          placeholder={onClose ? "Search products" : "Product or brand"}
+          placeholder={inline ? "Search for products" : "Product or brand…"}
           value={query}
           onChange={event => updateQuery(event.target.value)}
           onFocus={() => setDismissed(false)}
+          onClick={() => setDismissed(false)}
           onKeyDown={handleKeyDown}
           autoFocus={autoFocus}
           aria-label="Search products"
@@ -133,9 +154,7 @@ export default function SearchBar({ autoFocus, onClose }: SearchBarProps) {
               input.current?.focus();
             }}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M5 5l14 14M19 5 5 19" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
+            Clear
           </button>
         )}
       </div>
@@ -149,7 +168,7 @@ export default function SearchBar({ autoFocus, onClose }: SearchBarProps) {
                 key={product._id}
                 id={`${listId}-${index}`}
                 href={`/products/${product.slug}`}
-                onNavigate={onClose}
+                onNavigate={finishSearch}
                 className={styles.item}
                 role="option"
                 aria-selected={index === activeIndex}
@@ -157,7 +176,7 @@ export default function SearchBar({ autoFocus, onClose }: SearchBarProps) {
               >
                 <span className={styles.thumb}>
                   <Image
-                    src={product.images?.[0] || "/placeholder.svg"}
+                    src={optimizeImageUrl(product.images?.[0] || "/placeholder.svg", 96)}
                     alt=""
                     fill
                     sizes="44px"
@@ -171,11 +190,8 @@ export default function SearchBar({ autoFocus, onClose }: SearchBarProps) {
           </div>
         )}
         {showResults && (
-          <Link className={styles.seeAll} href={searchHref} onNavigate={onClose}>
-            {results.length ? "View all results" : "Search all products"}
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M4 12h16m-7-7 7 7-7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+          <Link className={styles.seeAll} href={searchHref} onNavigate={finishSearch}>
+            {results.length ? "View all results" : "Search the catalog"}
           </Link>
         )}
       </div>

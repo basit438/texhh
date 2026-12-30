@@ -9,8 +9,9 @@ export default function StorefrontLayout({
 }) {
   return (
     <>
+      <a href="#storefront" className="skip-link">Skip to content</a>
       <Header />
-      <main className="storefront-main">
+      <main className="storefront-main" id="storefront" tabIndex={-1}>
         <RouteErrorBoundary>{children}</RouteErrorBoundary>
       </main>
       <Footer />

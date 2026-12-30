@@ -8,15 +8,16 @@ Guide a customer from an empty build to a compatible cart without requiring expe
 
 ## Structure
 
-- H1 `Build your PC`, one-sentence explanation, and progress (`3 of 8 parts selected`).
-- Desktop: step navigation, component results, and a sticky Build Summary.
-- Mobile: horizontally scrollable named steps, one component list, and a bottom summary bar that opens a full build sheet.
-- Each component card shows image, brand/name, price, stock, category-specific Signal Rail, compatibility state, and `Select`/`Selected`.
+- H1 `Build a PC`, progress, subtotal and Review build. Review opens a summary dialog on all screens.
+- Desktop: step navigation above a sticky 3D cutaway and a list of options for the active part.
+- Mobile: horizontally scrollable steps, cutaway above the component list, and a fixed bottom summary bar.
+- The cutaway is illustrative, not a product rendering or physical fit check. Support drag, keyboard rotation, picking, exploded view and reset. If WebGL is unavailable, the step buttons and parts list still work.
+- Show the model, price, stock state, side-by-side specification labels and values, and a select/remove action. Use specifications instead of unverified product photos.
 - Build Summary lists every part slot, subtotal, compatibility result, and `Add build to cart`.
 
 ## Compatibility language
 
-- Compatible: `These selected parts work together.`
+- Compatible: `No conflicts detected so far`.
 - Warning: explain the uncertain or recommended condition and allow progress only when current business rules permit it.
 - Blocking issue: name both conflicting parts and the property that conflicts; link back to the earliest part that can resolve it.
 - Compatibility is text plus icon/color, never color alone.
