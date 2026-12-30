@@ -88,7 +88,10 @@ export default function ProductCard({ product, index, discoveryOnly = false }: P
           aria-label={`Quick view: ${product.name}`}
           title="Quick view"
           aria-haspopup="dialog"
-          onClick={() => setPreview(true)}
+          onClick={event => {
+            event.currentTarget.focus({ preventScroll: true });
+            setPreview(true);
+          }}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5" />
@@ -141,7 +144,21 @@ export default function ProductCard({ product, index, discoveryOnly = false }: P
                 aria-label={isAdding ? `${product.name} added to cart` : `Add ${product.name} to cart`}
                 id={`add-to-cart-${product._id}`}
               >
-                {isAdding ? "Added" : "Add to cart"}
+                {isAdding ? (
+                  <span role="status">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="m5 12 4 4L19 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    Added
+                  </span>
+                ) : (
+                  <>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                    </svg>
+                    Add to cart
+                  </>
+                )}
               </button>
             )}
           </div>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
-import PolicyLayout, { Todo } from "../PolicyLayout";
+import PolicyLayout from "../PolicyLayout";
 
 export const metadata: Metadata = pageMetadata({
   title: "Shipping Policy",
@@ -55,8 +55,7 @@ export default function ShippingPolicyPage() {
       <h2>Tracking</h2>
       <p>
         Once your parcel leaves us, the tracking number and carrier appear on your order page
-        under <a href="/account">your account</a>. Courier partners we use include{" "}
-        <Todo>courier partners, e.g. Delhivery, Blue Dart, DTDC</Todo>.
+        under <a href="/account">your account</a>.
       </p>
 
       <h2>Delivery attempts</h2>
@@ -70,7 +69,7 @@ export default function ShippingPolicyPage() {
       <p>
         Inspect the parcel before accepting it. If the packaging is visibly damaged or opened,
         refuse the delivery and tell us the same day. If you discover damage after opening,
-        contact us within <Todo>damage reporting window, e.g. 48 hours</Todo> of delivery with
+        contact us as soon as possible with
         photographs of the item and the packaging, and we will arrange a replacement or refund
         under our <a href="/policies/refunds">Refund &amp; Cancellation Policy</a>.
       </p>

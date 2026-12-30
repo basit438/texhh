@@ -22,7 +22,7 @@
   transition: opacity var(--transition-fast), background var(--transition-fast);
 }
 
-.previewButton:hover { background: white; color: var(--color-accent); }
+.previewButton:is(:hover, :focus-visible) { background: white; color: var(--color-accent); }
 
 @media (hover: hover) and (pointer: fine) {
   .media:not(:hover, :focus-within) .previewButton { opacity: 0; }
@@ -51,11 +51,10 @@
   object-fit: contain;
   padding: 9%;
   mix-blend-mode: multiply;
-  transition: transform var(--transition-base);
-  filter: contrast(1.065);
+  transition: transform var(--transition-slow);
 }
 
-.media:hover .image {
+.media:is(:hover, :focus-within) .image {
   transform: scale(1.055);
 }
 
@@ -187,21 +186,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+  transition: scale var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
 /* Secondary weight: on a grid the images and prices lead, not eight fills. */
 .addToCartBtn {
-  background: var(--color-accent-subtle);
-  color: var(--color-accent-hover);
-  border: 1px solid transparent;
-  cursor: pointer;
+  gap: 8px;
+  color: var(--color-ink);
+  border: 1px solid var(--color-border);
 }
-
-.addToCartBtn:hover:not([aria-disabled="true"]) {
-  background-color: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-on-ink);
+.addToCartBtn:is(:hover, :focus-visible):not([aria-disabled="true"]) {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: white;
 }
 
 .addToCartBtn:focus-visible {
@@ -210,9 +207,17 @@
 }
 
 .addToCartBtn[aria-disabled="true"] {
-  opacity: 0.6;
-  cursor: not-allowed;
+  border-color: transparent;
+  background: var(--color-success-light);
+  color: var(--color-success);
 }
+.addToCartBtn span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  animation: added 260ms var(--ease-out);
+}
+@keyframes added { from { opacity: .25; transform: translateY(5px); } }
 
 .viewBtn {
   background-color: transparent;
@@ -308,7 +313,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .media:hover .image {
+  .media:is(:hover, :focus-within) .image {
     transform: none;
   }
 }

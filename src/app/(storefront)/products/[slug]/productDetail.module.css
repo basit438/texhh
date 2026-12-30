@@ -2,6 +2,14 @@
   padding: 24px 0 32px;
 }
 
+.loadingCrumb { width: 28%; height: 18px; margin-bottom: 24px; }
+.loadingGallery { width: 100%; aspect-ratio: 1.12; max-height: 64vh; border-radius: var(--radius-xl); }
+.loadingInfo { display: grid; gap: 20px; }
+.loadingInfo span { height: 18px; width: 65%; }
+.loadingInfo span:first-child { height: 78px; width: 96%; }
+.loadingInfo span:nth-child(3) { width: 35%; height: 34px; }
+.loadingInfo span:last-child { width: 100%; height: 52px; border-radius: var(--radius-full); }
+
 .breadcrumbs {
   display: flex;
   align-items: center;
@@ -83,7 +91,8 @@
   font-weight: 600;
   line-height: 1.13;
   color: var(--color-ink);
-  letter-spacing: -.045em;
+  letter-spacing: -.03em;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
@@ -214,7 +223,7 @@
 .addToCartBtn {
   flex: 1;
   min-height: 52px;
-  background-color: var(--color-accent);
+  background-color: var(--color-ink);
   color: #ffffff;
   border: none;
   border-radius: var(--radius-full);
@@ -225,7 +234,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+  transition: scale var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .addToCartBtn:hover:not(:disabled) {
@@ -244,38 +253,27 @@
 }
 
 /* ── Assurances ─────────────────────────────────────────────── */
-.assurances {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding-top: var(--space-5);
-  margin-top: 28px;
-  border-top: 1px solid var(--color-border-light);
-}
-
+.assurances { margin-top: 28px; }
 .assuranceItem {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: var(--space-3);
-}
-
-.assuranceItem svg {
-  color: var(--color-text-muted);
-  flex-shrink: 0;
-}
-
-.assuranceTitle {
-  display: block;
+  gap: 2px 12px;
+  min-height: 64px;
+  border-top: 1px solid var(--color-border-light);
   font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--color-text);
+  font-weight: 550;
 }
-
-.assuranceSub {
-  display: block;
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
+.assuranceItem::after {
+  content: '→';
+  grid-area: 1 / 2 / 3 / 3;
+  font-size: 18px;
+  transition: transform var(--transition-slow);
 }
+.assuranceItem:hover { color: var(--color-accent); }
+.assuranceItem:hover::after { transform: translateX(3px); }
+.assuranceItem span:first-child { align-self: end; }
+.assuranceSub { align-self: start; font-weight: 400; color: var(--color-text-secondary); }
 
 /* ── Overview & Specifications Section ──────────────────────── */
 .detailsSection {
@@ -396,6 +394,8 @@
 }
 
 /* ── Mobile Sticky Bar ──────────────────────────────────────── */
+@keyframes dock { from { transform: translateY(100%); } }
+
 .mobileStickyBar {
   display: none;
   position: fixed;
@@ -438,7 +438,7 @@
   min-height: 48px;
   padding: 0 var(--space-6);
   flex-shrink: 0;
-  background-color: var(--color-accent);
+  background-color: var(--color-ink);
   color: #ffffff;
   border-radius: var(--radius-full);
   font-size: var(--text-sm);
@@ -512,6 +512,7 @@
   }
 
   .mobileStickyBar {
+    animation: dock 300ms var(--ease-out);
     display: block;
   }
 

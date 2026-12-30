@@ -6,7 +6,7 @@
   height: 100dvh;
   max-height: none;
   margin: 0;
-  padding: max(60px, env(safe-area-inset-top)) clamp(18px, 5vw, 72px) max(24px, env(safe-area-inset-bottom));
+  padding: max(16px, env(safe-area-inset-top)) clamp(12px, 4vw, 64px) max(16px, env(safe-area-inset-bottom));
   color: var(--color-ink);
   background: transparent;
   border: 0;
@@ -22,55 +22,51 @@
 }
 
 .focus::backdrop {
-  background: rgb(249 250 252 / 95%);
-}
-
-@supports (backdrop-filter: blur(1px)) {
-  .focus::backdrop {
-    background: rgb(249 250 252 / 79%);
-    backdrop-filter: blur(26px) saturate(.75);
-    animation: veil 200ms ease-out;
-  }
-}
-
-/* Firefox can report support without compositing the dialog backdrop. */
-@supports (-moz-appearance: none) {
-  :global(body):has(.focus:modal) { filter: blur(18px); }
-  .focus::backdrop { backdrop-filter: none; }
-  .focus .focus::backdrop { background: #f9fafc; }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .focus::backdrop { background: #f9fafc; backdrop-filter: none; }
+  background: rgb(15 16 20 / 36%);
+  animation: veil 180ms ease-out;
 }
 
 .close {
   position: absolute;
-  right: clamp(12px, 3vw, 48px);
-  top: max(10px, env(safe-area-inset-top));
+  top: 8px;
+  right: 10px;
   width: 44px;
   height: 44px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgb(0 0 0 / 6%);
-  transition: background var(--transition-fast);
+  background: white;
+  transition: background-color var(--transition-fast), transform var(--transition-slow);
 }
 
-.close:hover { background: rgb(0 0 0 / 12%); }
+.close:hover { background: var(--color-bg-alt); transform: rotate(8deg); }
 
 .content, .wide {
-  width: min(100%, 760px);
+  position: relative;
+  width: min(100%, 740px);
   max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+  padding-top: 54px;
+  animation: enter 260ms var(--ease-out);
+}
+.wide { width: min(100%, 1100px); }
+.scroll {
+  padding: 6px clamp(16px, 4vw, 48px) clamp(20px, 4vw, 44px);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  padding: 5px;
-  animation: enter 260ms cubic-bezier(.22,1,.36,1);
 }
-
-.wide { width: min(100%, 1100px); }
-@keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+.focus[data-closing="true"] > div {
+  animation: leave 145ms ease-in forwards;
+}
+.focus[data-closing="true"]::backdrop { animation: fade 150ms ease-in forwards; }
+@keyframes leave { to { opacity: 0; transform: translateY(8px) scale(.99); } }
+@keyframes fade { to { opacity: 0; } }
+@keyframes enter { from { opacity: 0; transform: translateY(14px) scale(.986); } }
 @keyframes veil { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .focus::backdrop { animation: none; }

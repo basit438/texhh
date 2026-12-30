@@ -38,10 +38,12 @@
   height: 100%;
   object-fit: contain;
   padding: 8%;
-  transition: transform var(--transition-base);
+  transition: transform var(--transition-slow);
   mix-blend-mode: multiply;
-  filter: contrast(1.065);
+  animation: resolve 300ms var(--ease-out);
 }
+
+@keyframes resolve { from { opacity: .45; } }
 
 @media (hover: hover) and (pointer: fine) {
   .mainImageButton:hover .image {
@@ -221,7 +223,8 @@
 
 .lightboxStage {
   position: relative;
-  height: min(76dvh, calc(100dvh - 148px));
+  height: min(76dvh, calc(100cqh - 160px));
+  min-height: 180px;
   overflow: hidden;
   margin-top: var(--space-2);
   background: var(--color-bg-soft);

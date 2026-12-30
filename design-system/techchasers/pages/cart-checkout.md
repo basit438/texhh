@@ -13,7 +13,7 @@ Reduce instructional prose and repeated boxed summaries. Compact labels, clear t
 - H1 (`Cart`) and item count.
 - The free-shipping line is text only and appears only while the customer does not yet qualify. No progress bar.
 - Desktop: item list plus sticky Order Summary; mobile: list then summary with a sticky `Checkout` bar after content.
-- Each line includes image, product/component label, name, quantity, current price, stock warning, remove action, and line total.
+- Each line includes a product thumbnail or component icon, product/component label, name, quantity, current price, stock warning, remove action, and line total.
 - Server validation changes appear above the affected lines and inside them. `Review changes` is not enough: state the old/new price or stock limit.
 - Empty cart: one short message, `View products`, and `Build a PC`. No marketing sentence.
 

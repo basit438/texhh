@@ -4,6 +4,19 @@
   gap: clamp(32px, 4vw, 64px);
 }
 
+.loadingStage { align-items: center; grid-template-rows: 1fr; }
+.loadingStage span { width: 42%; height: 22px; }
+.loadingStage span:nth-child(2) { width: 80%; height: clamp(80px, 11vw, 160px); margin-block: 22px; }
+.loadingStage span:last-child { height: 48px; border-radius: var(--radius-full); }
+.loadingPhoto { width: 76%; height: 86%; justify-self: center; align-self: end; }
+.retry { text-align: center; color: var(--color-text-secondary); }
+.retry a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (max-width: 740px) {
+  .loadingStage span { margin-inline: auto; }
+  .loadingPhoto { height: clamp(250px, 80vw, 380px); margin-top: 24px; }
+}
+
 .sectionHead {
   display: flex;
   align-items: center;
@@ -14,7 +27,8 @@
 
 .sectionTitle {
   font-size: clamp(1.5rem, 2.6vw, 2.5rem);
-  letter-spacing: -.045em;
+  letter-spacing: -.028em;
+  font-weight: 540;
 }
 
 .sectionLink {
@@ -27,13 +41,14 @@
   white-space: nowrap;
 }
 
-.sectionLink::after { content: '›'; margin-left: 6px; font-size: 20px; }
-.sectionLink:hover { text-decoration: underline; }
+.sectionLink::after { content: '→'; margin-left: 8px; font-size: 20px; transition: transform var(--transition-slow); }
+.sectionLink:hover::after, .builderAction:hover span { transform: translateX(4px); }
 
 .categoryRow {
   display: flex;
-  justify-content: space-evenly;
-  gap: 20px;
+  justify-content: safe center;
+  gap: 12px;
+  margin: -6px;
   overflow-x: auto;
   scrollbar-width: thin;
   padding: 6px;
@@ -109,32 +124,39 @@
   font-weight: 500;
 }
 
+.builderAction span { margin-left: 16px; font-size: 20px; transition: transform var(--transition-slow); }
 .builderAction:hover { background: var(--color-bg-alt); }
 
 .assuranceLine {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px 36px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  margin-top: calc(-1 * clamp(32px, 4vw, 64px));
+  margin-bottom: calc(-.5 * clamp(32px, 4vw, 64px));
   font-size: var(--text-sm);
   font-weight: 500;
 }
-
 .assuranceLine a {
   display: flex;
-  gap: 10px;
+  justify-content: center;
   align-items: center;
-  min-height: 44px;
+  gap: 12px;
+  min-height: clamp(84px, 7vw, 108px);
+  color: var(--color-ink-soft);
   text-decoration: none;
-  color: inherit;
+  border-bottom: 1px solid var(--color-border-light);
 }
-
+.assuranceLine svg { flex: none; transition: transform var(--transition-slow); }
+.assuranceLine a:hover svg { transform: translateY(-3px); }
 .assuranceLine a:hover { color: var(--color-accent); }
+@media (max-width: 860px) {
+  .assuranceLine { grid-template-columns: 1fr 1fr; padding-block: 12px; }
+  .assuranceLine a { min-height: 50px; border-bottom: 0; }
+}
 
 @media (max-width: 900px) {
   .productRow { --gap: 14px; grid-auto-columns: calc((100% - var(--gap)) / 2); }
-  .categoryRow { justify-content: safe center; }
+  .categoryRow { scroll-padding-inline: 6px; }
 }
 
 @media (max-width: 640px) {
@@ -147,6 +169,8 @@
       #030406 url(/graphics.webp) right bottom / auto 62vw no-repeat;
   }
   .builderText { max-width: 32ch; margin-block: 12px 20px; font-size: 15px; }
-  .assuranceLine { flex-direction: column; align-items: flex-start; gap: 0; }
+  .assuranceLine { font-size: 12px; grid-template-columns: 1.1fr 1fr; }
+  .assuranceLine a { gap: 6px; justify-content: flex-start; padding-inline: 4px; }
+  .assuranceLine svg { width: 18px; }
   .sectionLink { font-size: 13px; }
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ICartItem } from "@/types";
 import { useCartStore } from "@/store/cartStore";
-import { isAllowedImageSource } from "@/lib/image";
+import { isAllowedImageSource, optimizeImageUrl } from "@/lib/image";
 import { formatPrice } from "@/lib/utils";
 import Badge from "@/components/ui/Badge";
 import styles from "./CartItem.module.css";
@@ -23,13 +23,21 @@ export default function CartItem({ item }: CartItemProps) {
   return (
     <article className={styles.row}>
       <div className={styles.imageWrap}>
-        <Image
-          src={isAllowedImageSource(item.image) ? item.image : "/placeholder.svg"}
-          alt={item.name}
-          fill
-          sizes="88px"
-          className={styles.image}
-        />
+        {isComponent ? (
+          <svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round">
+            <rect x="5" y="5" width="14" height="14" rx="2" />
+            <rect x="9" y="9" width="6" height="6" rx="1" />
+            <path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3" />
+          </svg>
+        ) : (
+          <Image
+            src={isAllowedImageSource(item.image) ? optimizeImageUrl(item.image, 180) : "/placeholder.svg"}
+            alt={item.name}
+            fill
+            sizes="88px"
+            className={styles.image}
+          />
+        )}
       </div>
 
       <div className={styles.info}>

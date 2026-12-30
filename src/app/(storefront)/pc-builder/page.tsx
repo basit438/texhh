@@ -2,11 +2,11 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import { useCartStore } from "@/store/cartStore";
 import { useToast } from "@/components/ui/Toast";
-import LoadingState from "@/components/ui/LoadingState";
 import { evaluatePcCompatibility } from "@/lib/pcCompatibility";
+import TowerPreview from "./TowerPreview";
+import FocusMode from "@/components/ui/FocusMode";
 import StatusNotice from "@/components/ui/StatusNotice";
 import { cachedApiRequest } from "@/lib/api";
 import { formatPrice } from "@/lib/utils";
@@ -35,15 +35,15 @@ const EMPTY_BUILD: IPCBuild = {
   Cooler: null,
 };
 
-const STEP_INFO: Record<PCComponentType, { label: string; desc: string }> = {
-  CPU: { label: "Processor (CPU)", desc: "Select an Intel or AMD processor to define your platform and socket type." },
-  Motherboard: { label: "Motherboard", desc: "Choose a compatible motherboard matching your CPU socket and case form factor." },
-  RAM: { label: "System Memory (RAM)", desc: "Choose memory generation (DDR4 / DDR5) and capacity for your system." },
-  GPU: { label: "Graphics Card (GPU)", desc: "Select dedicated graphics tailored for gaming, 3D rendering, or creation." },
-  Storage: { label: "Storage (SSD / NVMe)", desc: "High-speed NVMe PCIe storage for OS, games, and large project files." },
-  PSU: { label: "Power Supply (PSU)", desc: "Reliable power delivery with sufficient wattage headroom for all components." },
-  Case: { label: "Computer Case", desc: "Form factor chassis with appropriate airflow, motherboard fit, and GPU clearance." },
-  Cooler: { label: "CPU Cooler", desc: "Air or liquid AIO cooling solution compatible with your CPU socket." },
+const STEP_NAMES: Record<PCComponentType, string> = {
+  CPU: "Processor",
+  Motherboard: "Motherboard",
+  RAM: "Memory",
+  GPU: "Graphics card",
+  Storage: "Storage",
+  PSU: "Power supply",
+  Case: "Case",
+  Cooler: "CPU cooler",
 };
 
 export default function PCBuilderPage() {
@@ -54,11 +54,8 @@ export default function PCBuilderPage() {
   const [retry, setRetry] = useState(0);
   const [loading, setLoading] = useState(true);
   const [sort, setSort] = useState<"price-asc" | "price-desc" | "name">("price-asc");
-  // Phones get a bottom summary bar that opens the full build sheet; the
-  // desktop aside is hidden at that width so nothing is duplicated.
   const [buildSheetOpen, setBuildSheetOpen] = useState(false);
-  const buildSheetTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const buildSheetRef = useRef<HTMLDivElement | null>(null);
+  const rail = useRef<HTMLElement>(null);
 
   const addItem = useCartStore((s) => s.addItem);
   const { showToast } = useToast();
@@ -68,7 +65,6 @@ export default function PCBuilderPage() {
     () => STEPS.filter((s) => build[s] !== null).length,
     [build]
   );
-  const progressPercent = (filledCount / STEPS.length) * 100;
   const subtotal = useMemo(
     () => STEPS.reduce((sum, s) => sum + (build[s]?.price ?? 0), 0),
     [build]
@@ -112,12 +108,17 @@ export default function PCBuilderPage() {
   };
 
   const goToStep = (s: PCComponentType) => {
+    if (s === currentStep) return;
+    setLoading(true);
     setCurrentStep(s);
+    const tab = document.getElementById("builder-step-" + s.toLowerCase());
+    const row = rail.current;
+    if (!row || !tab) return;
+    row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+    if (row.getBoundingClientRect().top < 0) row.scrollIntoView({ block: "start" });
   };
 
-  const handleNext = () => {
-    if (stepIndex < STEPS.length - 1) goToStep(STEPS[stepIndex + 1]);
-  };
+  const handleNext = () => goToStep(STEPS[stepIndex + 1]);
 
   const handlePrev = () => {
     if (stepIndex > 0) goToStep(STEPS[stepIndex - 1]);
@@ -146,36 +147,26 @@ export default function PCBuilderPage() {
         maxStock: Math.max(1, part.stock),
       });
     });
-    showToast(`${parts.length} custom PC parts added to cart`, "success");
+    showToast(`${parts.length} ${parts.length === 1 ? "part" : "parts"} added to cart`, "success");
     router.push("/cart");
   };
 
-  // The build sheet is a modal surface: Escape closes it, the background does
-  // not scroll behind it, and focus returns to the trigger on close.
-  useEffect(() => {
-    if (!buildSheetOpen) return;
-    const trigger = buildSheetTriggerRef.current;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setBuildSheetOpen(false);
-    };
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    buildSheetRef.current?.focus();
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);
-      trigger?.focus();
-    };
-  }, [buildSheetOpen]);
+  const feedback = filledCount > 0 && (
+    <div className={styles.feedback} data-status={compatibility.status} role="status">
+      {compatibility.status === "incompatible" ? "Compatibility conflict" :
+        compatibility.warnings.length ? "Check before ordering" : "No conflicts detected so far"}
+      {compatibility.messages.length > 0 && (
+        <ul>{compatibility.messages.map(msg => <li key={msg}>{msg}</li>)}</ul>
+      )}
+    </div>
+  );
 
-  const currentInfo = STEP_INFO[currentStep];
-
-  const renderBuildSummary = (idSuffix: string) => (
+  const renderBuildSummary = () => (
     <div className={styles.summaryCard}>
       <div className={styles.summaryHeader}>
-        <h3 className={styles.summaryTitle}>Current build</h3>
+        <h2 className={styles.summaryTitle}>Your build</h2>
         <span className={styles.summaryCount}>
-          {filledCount} / {STEPS.length} Parts
+          {filledCount} / {STEPS.length} parts
         </span>
       </div>
 
@@ -192,12 +183,12 @@ export default function PCBuilderPage() {
                 goToStep(s);
                 setBuildSheetOpen(false);
               }}
-              className={`${styles.slotRow} ${part ? styles.slotRowFilled : ""} ${isActive ? styles.slotRowActive : ""}`}
+              className={`${styles.slotRow} ${isActive ? styles.slotRowActive : ""}`}
               aria-current={isActive ? "step" : undefined}
             >
               <span className={styles.slotMain}>
                 <span className={styles.slotType}>{s}</span>
-                <span className={styles.slotPartName}>
+                <span className={styles.slotPartName} title={part?.name}>
                   {part ? part.name : "Not selected"}
                 </span>
               </span>
@@ -209,40 +200,9 @@ export default function PCBuilderPage() {
         })}
       </div>
 
-      {/* Real-time Compatibility Banner */}
-      <div
-        className={`${styles.compatBanner} ${
-          compatibility.status === "compatible"
-            ? styles.compatSuccess
-            : compatibility.status === "incompatible"
-            ? styles.compatError
-            : styles.compatWarning
-        }`}
-        role="status"
-        aria-live="polite"
-      >
-        <div className={styles.compatTitleRow}>
-          <span className={styles.compatStatusText}>
-            {compatibility.status === "compatible"
-              ? "\u2713 All selected parts compatible"
-              : compatibility.status === "incompatible"
-              ? "\u2715 Compatibility conflict detected"
-              : "\u26a0 Compatibility notice"}
-          </span>
-        </div>
-
-        {compatibility.messages.length > 0 && (
-          <ul className={styles.compatList}>
-            {compatibility.messages.map((msg, i) => (
-              <li key={i}>{msg}</li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      {/* Total & Action */}
+      {feedback}
       <div className={styles.totalRow}>
-        <span className={styles.totalLabel}>Build Total</span>
+        <span>Build total</span>
         <span className={styles.totalAmount}>{formatPrice(subtotal)}</span>
       </div>
 
@@ -251,13 +211,13 @@ export default function PCBuilderPage() {
         className={styles.addBuildBtn}
         onClick={handleAddToCart}
         disabled={filledCount === 0 || compatibility.status === "incompatible"}
-        id={`builder-add-to-cart${idSuffix}`}
+        id="builder-add-to-cart"
       >
         {filledCount === 0
           ? "Select parts to begin"
           : compatibility.status === "incompatible"
           ? "Resolve conflicts to add"
-          : `Add Build to Cart (${filledCount} parts)`}
+          : `Add ${filledCount} ${filledCount === 1 ? "part" : "parts"} to cart`}
       </button>
     </div>
   );
@@ -265,84 +225,55 @@ export default function PCBuilderPage() {
   return (
     <div className={styles.page}>
       <div className="container">
-        {/* Page Header */}
         <header className={styles.header}>
-          <div className={styles.headerMain}>
-            <h1 className={styles.title}>PC Builder</h1>
-            <p className={styles.subtitle}>
-              Compatibility is checked as you pick each part.
-            </p>
-          </div>
-
-          <div className={styles.progressCard}>
-            <div className={styles.progressRow}>
-              <span className={styles.progressLabel}>Progress</span>
-              <span className={styles.progressVal}>
-                {filledCount} of {STEPS.length} selected
-              </span>
-            </div>
-            <div className={styles.progressBar}>
-              <div
-                className={styles.progressFill}
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
+          <h1 className={styles.title}>Build a PC</h1>
+          <div className={styles.review} data-mobile-action-bar="compact">
+            <span aria-live="polite">{filledCount} of {STEPS.length} parts <strong>{formatPrice(subtotal)}</strong></span>
+            <button type="button" aria-haspopup="dialog" onClick={event => {
+              event.currentTarget.focus({ preventScroll: true });
+              setBuildSheetOpen(true);
+            }}>Review build</button>
           </div>
         </header>
 
-        {/* Step Navigation Rail */}
-        <nav className={styles.stepRail} aria-label="Build Steps">
-          {STEPS.map((s, i) => {
-            const isSelected = build[s] !== null;
-            const isActive = s === currentStep;
-            return (
-              <button
-                key={s}
-                type="button"
-                className={`${styles.stepTab} ${isActive ? styles.stepTabActive : isSelected ? styles.stepTabDone : ""}`}
-                aria-current={isActive ? "step" : undefined}
-                onClick={() => goToStep(s)}
-                id={`builder-step-${s.toLowerCase()}`}
-              >
-                <span className={styles.stepIndex}>
-                  {isSelected ? "✓" : i + 1}
-                </span>
-                <span className={styles.stepName}>{s}</span>
-              </button>
-            );
-          })}
+        <nav className={styles.stepRail} aria-label="Build steps" ref={rail}>
+          {STEPS.map((s,i) => (
+            <button key={s} type="button" className={styles.stepTab}
+              id={`builder-step-${s.toLowerCase()}`}
+              aria-current={currentStep === s ? "step" : undefined}
+              onClick={() => goToStep(s)}>
+              <span aria-label={build[s] ? "Selected" : undefined}>{build[s] ? "✓" : i+1}</span>
+              {s}
+            </button>
+          ))}
         </nav>
 
-        {/* 2-Column Main Builder Layout */}
         <div className={styles.layout}>
-          {/* Left Column: Component Picker */}
-          <section className={styles.pickerCol} aria-labelledby="picker-heading">
+          <TowerPreview step={currentStep} build={build} onPick={goToStep} />
+          <section aria-labelledby="picker-heading">
             <div className={styles.stepHeader}>
-              <div>
-                <h2 id="picker-heading" className={styles.stepTitle}>
-                  {currentInfo.label}
-                </h2>
-                <p className={styles.stepDesc}>{currentInfo.desc}</p>
-              </div>
-
-              <div className={styles.sortWrapper}>
-                <select
-                  className={styles.sortSelect}
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value as typeof sort)}
-                  aria-label={`Sort ${currentStep} components`}
-                >
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
-                  <option value="name">Name: A to Z</option>
-                </select>
-              </div>
+              <h2 id="picker-heading">{STEP_NAMES[currentStep]}</h2>
+              <select name="sort" value={sort}
+                onChange={event => setSort(event.target.value as typeof sort)}
+                aria-label={`Sort ${currentStep} components`}>
+                <option value="price-asc">Price: low first</option>
+                <option value="price-desc">Price: high first</option>
+                <option value="name">Name: A to Z</option>
+              </select>
             </div>
-
-            {/* Component Grid */}
+            {!buildSheetOpen && feedback}
             {loading ? (
-              <div className={styles.loadingWrap}>
-                <LoadingState label={`Loading ${currentStep} options`} compact />
+              <div role="status" className={styles.componentGrid}>
+                <span className="sr-only">Loading {currentStep} options…</span>
+                {[0, 1].map(index => (
+                  <div className={styles.card} key={index} aria-hidden="true">
+                    <div className={styles.cardContent}>
+                      <span className="skeleton" />
+                      <span className="skeleton" />
+                      <span className="skeleton" />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : failed ? (
               <StatusNotice variant="error" action={{ label: "Try again", onClick: () => setRetry(n => n + 1) }}>
@@ -364,27 +295,21 @@ export default function PCBuilderPage() {
                       key={c._id}
                       className={`${styles.card} ${isSelected ? styles.cardSelected : ""} ${isOutOfStock ? styles.cardOutOfStock : ""}`}
                     >
-                      <div className={styles.cardImageWrap}>
-                        {isSelected && (
-                          <span className={styles.selectedBadge}>Selected</span>
-                        )}
-                        <Image
-                          src={c.image || "/placeholder.svg"}
-                          alt={c.name}
-                          fill
-                          sizes="(max-width: 768px) 100vw, 300px"
-                          className={styles.cardImage}
-                        />
-                      </div>
-
                       <div className={styles.cardContent}>
-                        {c.brand && <span className={styles.cardBrand}>{c.brand}</span>}
-                        <h3 className={styles.cardName}>{c.name}</h3>
+                        <h3 className={styles.cardName}>
+                          {c.brand && !c.name.toLowerCase().startsWith(c.brand.toLowerCase()) && c.brand + " "}
+                          {c.name}
+                        </h3>
 
                         {specEntries.length > 0 && (
-                          <div className={styles.cardSignalRail}>
-                            {specEntries.map(([k, v]) => `${k}: ${v}`).join(" · ")}
-                          </div>
+                          <dl className={styles.cardSignalRail}>
+                            {specEntries.map(([label, value]) => (
+                              <div key={label}>
+                                <dt>{label}</dt>
+                                <dd>{value}</dd>
+                              </div>
+                            ))}
+                          </dl>
                         )}
 
                         <div className={styles.cardFooter}>
@@ -394,6 +319,7 @@ export default function PCBuilderPage() {
                             className={`${styles.selectBtn} ${isSelected ? styles.selectBtnActive : ""}`}
                             onClick={() => !isOutOfStock && handleSelect(isSelected ? null : c)}
                             disabled={isOutOfStock}
+                            aria-pressed={isSelected}
                             aria-label={`${isSelected ? "Remove" : "Select"} ${c.name}`}
                           >
                             {isOutOfStock
@@ -420,77 +346,19 @@ export default function PCBuilderPage() {
               >
                 Previous
               </button>
-              <button
-                type="button"
-                className={`${styles.navBtn} ${styles.navBtnNext}`}
-                onClick={handleNext}
-                disabled={stepIndex >= STEPS.length - 1}
-              >
-                Next
-              </button>
+              {stepIndex < STEPS.length - 1 && (
+                <button type="button" onClick={handleNext}>
+                  Next: {STEPS[stepIndex + 1]}
+                </button>
+              )}
             </div>
           </section>
-
-          {/* Right Column: Sticky Build Summary */}
-          <aside className={styles.summaryCol} aria-label="Build Summary">
-            {renderBuildSummary("")}
-          </aside>
         </div>
       </div>
-
-      {/* Mobile build bar — keeps parts, total, and the final action reachable
-          without scrolling past the whole component list. */}
-      <div className={styles.mobileBuildBar} data-mobile-action-bar="compact">
-        <div className={styles.mobileBuildInner}>
-          <span className={styles.mobileBuildMeta}>
-            <span className={styles.mobileBuildCount}>
-              {filledCount} of {STEPS.length} parts
-            </span>
-            <span className={styles.mobileBuildTotal}>{formatPrice(subtotal)}</span>
-          </span>
-          <button
-            type="button"
-            ref={buildSheetTriggerRef}
-            className={styles.mobileBuildBtn}
-            onClick={() => setBuildSheetOpen(true)}
-            aria-expanded={buildSheetOpen}
-          >
-            View build
-          </button>
-        </div>
-      </div>
-
       {buildSheetOpen && (
-        <div
-          className={styles.sheetBackdrop}
-          onClick={() => setBuildSheetOpen(false)}
-          role="presentation"
-        >
-          <div
-            ref={buildSheetRef}
-            className={styles.sheet}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Build summary"
-            tabIndex={-1}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className={styles.sheetHead}>
-              <span className={styles.sheetHandle} aria-hidden="true" />
-              <button
-                type="button"
-                className={styles.sheetClose}
-                onClick={() => setBuildSheetOpen(false)}
-                aria-label="Close build summary"
-              >
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                </svg>
-              </button>
-            </div>
-            <div className={styles.sheetBody}>{renderBuildSummary("-sheet")}</div>
-          </div>
-        </div>
+        <FocusMode label="Build summary" onClose={() => setBuildSheetOpen(false)}>
+          {renderBuildSummary()}
+        </FocusMode>
       )}
     </div>
   );

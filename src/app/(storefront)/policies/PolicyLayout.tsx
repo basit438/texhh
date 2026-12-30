@@ -24,9 +24,4 @@ export default function PolicyLayout({
   );
 }
 
-/** Marks a value the business still has to provide. */
-export function Todo({ children }: { children: ReactNode }) {
-  return <span className={styles.todo}>[TODO: {children}]</span>;
-}
-
 export { styles as policyStyles };

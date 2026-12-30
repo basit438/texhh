@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { optimizeImageUrl } from "@/lib/image";
 import FocusMode from "@/components/ui/FocusMode";
 import styles from "./ProductGallery.module.css";
 
@@ -109,7 +110,8 @@ export default function ProductGallery({ images, alt }: ProductGalleryProps) {
           aria-label={`Zoom image ${active + 1} of ${list.length}`}
         >
           <Image
-            src={current}
+            key={current}
+            src={optimizeImageUrl(current, 1080)}
             alt={alt}
             fill
             sizes="(max-width: 1024px) 100vw, 600px"
@@ -145,7 +147,7 @@ export default function ProductGallery({ images, alt }: ProductGalleryProps) {
               aria-label={`View image ${index + 1} of ${list.length}`}
               aria-current={index === active ? "true" : undefined}
             >
-              <Image src={src} alt="" fill sizes="96px" className={styles.thumbImage} />
+              <Image src={optimizeImageUrl(src, 160)} alt="" fill sizes="96px" className={styles.thumbImage} />
             </button>
           ))}
         </div>
@@ -165,7 +167,7 @@ export default function ProductGallery({ images, alt }: ProductGalleryProps) {
 
           <div className={styles.lightboxStage} onMouseMove={zoom === 2 ? handlePointerMove : undefined}>
             <Image
-              src={current}
+              src={optimizeImageUrl(current)}
               alt={alt}
               fill
               sizes="100vw"

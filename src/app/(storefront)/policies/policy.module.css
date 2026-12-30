@@ -73,45 +73,21 @@
   text-decoration: underline;
 }
 
-.todo {
-  display: inline-block;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-accent-subtle);
-  color: var(--color-accent-deep);
-  font-family: var(--font-body);
-  font-size: 0.9em;
-  font-weight: 600;
-}
-
-.contactGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--space-4);
-  margin: var(--space-6) 0 var(--space-10);
-}
-
-.contactCard {
-  padding: 24px;
-  border-top: none;
-  background-color: var(--color-bg-soft);
-  border: none;
-  border-radius: var(--radius-xl);
-}
-
-.contactLabel {
-  display: block;
-  font-size: var(--text-xs);
-  font-weight: 400;
-  color: var(--color-text-muted);
-  margin-bottom: var(--space-1);
-}
-
-.contactValue {
-  font-size: var(--text-base);
+.supportLinks { margin-block: 24px; }
+.body .supportLinks a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  text-decoration: none;
+  border-bottom: 1px solid var(--color-border-light);
   color: var(--color-text);
-  line-height: 1.6;
+  font-weight: 550;
 }
+.supportLinks a::after { content: "→"; transition: transform var(--transition-slow); }
+.body .supportLinks a:hover { color: var(--color-accent); }
+.supportLinks a:hover::after { transform: translateX(4px); }
 
 @media (max-width: 768px) {
   .page {
@@ -120,9 +96,5 @@
 
   .body h2 {
     margin-top: var(--space-6);
-  }
-
-  .contactGrid {
-    grid-template-columns: 1fr;
   }
 }

@@ -10,9 +10,9 @@ Make an expensive product easy to evaluate and safe to purchase. The customer mu
 
 - Breadcrumbs.
 - Left 7/12 gallery with stable thumbnail navigation; right 5/12 sticky purchase column.
-- One order, no exceptions: identity (brand, product name, Signal Rail, short description), then price, then the purchase action, then reassurance, then details.
+- One order, no exceptions: identity (brand, product name, short description or Signal Rail), then price, then the purchase action, then reassurance, then details.
 - Price and availability are plain text, not a tinted bordered price card. One stock statement (`In stock` / `Only n left` / `Out of stock`), the compare price, and the discount percentage — do not also repeat a savings amount or a status pill.
-- Delivery/payment/returns reassurance sits immediately below the action as a compact list under one hairline.
+- Link to shipping, returns and order support immediately below the action. Do not promise universal warranty coverage.
 - Below the fold: overview, complete specifications, shipping/returns, and related products.
 
 ## Mobile structure
