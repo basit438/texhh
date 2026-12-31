@@ -1,5 +1,9 @@
 "use client";
 
+import { TextField } from "@/components/ui/Fields";
+
+import Select from "@/components/ui/Select";
+
 import React, { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -53,9 +57,12 @@ export default function AdminProductsPage() {
   useEffect(() => {
     apiFetch("/api/categories")
       .then((res) => res.json())
-      .then((data) => setCategories(data.data || []))
-      .catch(() => {});
-  }, []);
+      .then(data => {
+        if (!Array.isArray(data.data)) throw new Error("Categories unavailable");
+        setCategories(data.data);
+      })
+      .catch(() => showToast("Could not load category filters. Reload to try again.", "error"));
+  }, [showToast]);
 
   // A new search or filter starts from the first page again.
   useEffect(() => {
@@ -185,7 +192,7 @@ export default function AdminProductsPage() {
       </header>
 
       <div className={styles.toolbar}>
-        <input
+        <TextField
           type="search"
           aria-label="Search records"
           placeholder="Search by name, brand…"
@@ -193,19 +200,15 @@ export default function AdminProductsPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <select
-          className={styles.filterSelect}
+        <Select
           aria-label="Filter by category"
           value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
-        >
-          <option value="">All Categories</option>
-          {categories.map((c) => (
-            <option key={c._id} value={c._id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
+          onValueChange={value => setCategoryFilter(value)}
+          options={[
+            { value: "", label: "All Categories" },
+            ...categories.map(c => ({ value: c._id, label: c.name })),
+          ]}
+        />
       </div>
 
       {failed && !loading ? (

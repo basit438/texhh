@@ -23,7 +23,7 @@ export default function Modal({
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && !e.defaultPrevented) onClose();
     };
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);

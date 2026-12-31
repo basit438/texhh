@@ -1,0 +1,26 @@
+.trigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-inline: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  min-height: 46px;
+}
+.positioner { z-index: 2000; }
+.calendar {
+  padding: 12px;
+  max-height: var(--available-height);
+  overflow: auto;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 6px 36px #16192224;
+}
+.calendar :global(.rdp-root) {
+  --rdp-accent-color: var(--color-ink);
+  --rdp-day-width: min(44px, 12vw);
+  --rdp-day_button-width: calc(var(--rdp-day-width) - 2px);
+}
+.calendar button:hover { background: var(--color-bg-soft); }
+.calendar > button { min-height: 44px; padding: 0 12px; border-radius: 10px; }

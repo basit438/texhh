@@ -1,5 +1,7 @@
 "use client";
 
+import { TextField } from "@/components/ui/Fields";
+
 import React, { useEffect, useState, useMemo } from "react";
 import StatusNotice from "@/components/ui/StatusNotice";
 import DataTable, { Column } from "@/components/admin/DataTable";
@@ -120,7 +122,7 @@ export default function AdminCustomersPage() {
       </header>
 
       <div className={styles.toolbar}>
-        <input
+        <TextField
           type="search"
           aria-label="Search records"
           placeholder="Search by name or email…"

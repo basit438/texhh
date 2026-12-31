@@ -1,5 +1,9 @@
 "use client";
 
+import StatusNotice from "@/components/ui/StatusNotice";
+
+import { TextField } from "@/components/ui/Fields";
+
 import React, { useEffect, useState } from "react";
 import { useToast } from "@/components/ui/Toast";
 import { formatPrice } from "@/lib/utils";
@@ -29,17 +33,22 @@ const EMPTY: StoreSettingsForm = {
 export default function AdminSettingsPage() {
   const [form, setForm] = useState<StoreSettingsForm>(EMPTY);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const { showToast } = useToast();
 
   useEffect(() => {
     apiFetch("/api/settings")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) setForm(data.data);
+      .then(res => {
+        if (!res.ok && res.status !== 404) throw new Error("Request failed");
+        return res.json();
       })
-      .catch(() => {})
+      .then((data) => {
+        if (data.success && data.data) setForm(data.data);
+        else setLoadFailed(true);
+      })
+      .catch(() => setLoadFailed(true))
       .finally(() => setLoading(false));
   }, []);
 
@@ -82,11 +91,19 @@ export default function AdminSettingsPage() {
         setError(data.error || "Failed to save settings");
       }
     } catch {
-      setError("Network error");
+      setError("Could not confirm the save. Check your connection and reload settings before retrying.");
     } finally {
       setSaving(false);
     }
   };
+
+  if (loadFailed) {
+    return (
+      <StatusNotice variant="error" action={{ label: "Try again", onClick: () => window.location.reload() }}>
+        Could not load store settings. Check your connection and try again.
+      </StatusNotice>
+    );
+  }
 
   const threshold = Number(form.freeShippingThreshold || 0);
   const flat = Number(form.flatShippingRate || 0);
@@ -107,15 +124,15 @@ export default function AdminSettingsPage() {
         <div className={styles.loading}>Loading settings…</div>
       ) : (
         <form className={styles.settingsForm} onSubmit={handleSubmit}>
-          {error && <div className={styles.settingsError}>{error}</div>}
+          {error && <StatusNotice variant="error">{error}</StatusNotice>}
 
           <section className={styles.settingsSection}>
             <h2 className={styles.settingsSectionTitle}>Shipping</h2>
             <div className={styles.settingsGrid}>
               <label className={styles.settingsField}>
                 <span className={styles.settingsLabel}>Free shipping above (₹)</span>
-                <input
-                  type="number"
+                <TextField
+                  type="number" required
                   min={0}
                   step="1"
                   className={styles.settingsInput}
@@ -129,8 +146,8 @@ export default function AdminSettingsPage() {
 
               <label className={styles.settingsField}>
                 <span className={styles.settingsLabel}>Shipping charge below that (₹)</span>
-                <input
-                  type="number"
+                <TextField
+                  type="number" required
                   min={0}
                   step="1"
                   className={styles.settingsInput}
@@ -145,7 +162,7 @@ export default function AdminSettingsPage() {
 
               <label className={`${styles.settingsField} ${styles.settingsFieldWide}`}>
                 <span className={styles.settingsLabel}>Storefront shipping note</span>
-                <input
+                <TextField
                   type="text"
                   className={styles.settingsInput}
                   value={form.shippingBannerText}
@@ -167,8 +184,8 @@ export default function AdminSettingsPage() {
             <div className={styles.settingsGrid}>
               <label className={styles.settingsField}>
                 <span className={styles.settingsLabel}>GST rate (%)</span>
-                <input
-                  type="number"
+                <TextField
+                  type="number" required
                   min={0}
                   max={100}
                   step="0.01"
@@ -228,8 +245,8 @@ export default function AdminSettingsPage() {
             <div className={styles.settingsGrid} style={{ marginTop: "var(--space-5)" }}>
               <label className={styles.settingsField}>
                 <span className={styles.settingsLabel}>Maximum COD order value (₹)</span>
-                <input
-                  type="number"
+                <TextField
+                  type="number" required
                   min={0}
                   step="1"
                   className={styles.settingsInput}

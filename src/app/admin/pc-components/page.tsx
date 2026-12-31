@@ -1,5 +1,9 @@
 "use client";
 
+import { TextField } from "@/components/ui/Fields";
+
+import Select from "@/components/ui/Select";
+
 import React, { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import StatusNotice from "@/components/ui/StatusNotice";
@@ -110,6 +114,14 @@ export default function AdminPCComponentsPage() {
   const handleSubmit = async () => {
     if (!form.name.trim() || !form.brand.trim() || !form.price) {
       showToast("Name, brand and price are required", "error");
+      return;
+    }
+    if (!Number.isFinite(Number(form.price)) || Number(form.price) <= 0) {
+      showToast("Enter a price greater than zero.", "error");
+      return;
+    }
+    if (!Number.isInteger(Number(form.stock)) || Number(form.stock) < 0) {
+      showToast("Enter a whole number of units, zero or more.", "error");
       return;
     }
     setSubmitting(true);
@@ -262,19 +274,15 @@ export default function AdminPCComponentsPage() {
       </header>
 
       <div className={styles.toolbar}>
-        <select
-          className={styles.filterSelect}
+        <Select
           aria-label="Filter by component type"
           value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value as PCComponentType | "")}
-        >
-          <option value="">All Types</option>
-          {COMPONENT_TYPES.map((t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
-          ))}
-        </select>
+          onValueChange={value => setTypeFilter(value as PCComponentType | "")}
+          options={[
+            { value: "", label: "All Types" },
+            ...COMPONENT_TYPES.map(value => ({ value, label: value })),
+          ]}
+        />
       </div>
 
       {failed && !loading ? (
@@ -318,8 +326,9 @@ export default function AdminPCComponentsPage() {
       >
         <div className={styles.formGrid}>
           <div className={`${styles.field} ${styles.full}`}>
-            <label className={styles.label}>Name</label>
-            <input
+            <label htmlFor="admin-name" className={styles.label}>Name</label>
+            <TextField
+              id="admin-name"
               className={styles.input}
               value={form.name}
               onChange={(e) =>
@@ -329,24 +338,20 @@ export default function AdminPCComponentsPage() {
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label}>Type</label>
-            <select
-              className={styles.input}
-              value={form.type}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, type: e.target.value as PCComponentType }))
+            <label htmlFor="admin-type" className={styles.label}>Type</label>
+            <Select
+              id="admin-type"
+              aria-label="Type" value={form.type}
+              onValueChange={value =>
+                setForm((p) => ({ ...p, type: value as PCComponentType }))
               }
-            >
-              {COMPONENT_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
+              options={COMPONENT_TYPES.map(value => ({ value, label: value }))}
+            />
           </div>
           <div className={styles.field}>
-            <label className={styles.label}>Brand</label>
-            <input
+            <label htmlFor="admin-brand" className={styles.label}>Brand</label>
+            <TextField
+              id="admin-brand"
               className={styles.input}
               value={form.brand}
               onChange={(e) =>
@@ -355,8 +360,9 @@ export default function AdminPCComponentsPage() {
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label}>Price (₹)</label>
-            <input
+            <label htmlFor="admin-price" className={styles.label}>Price (₹)</label>
+            <TextField
+              id="admin-price"
               type="number"
               className={styles.input}
               value={form.price}
@@ -368,8 +374,9 @@ export default function AdminPCComponentsPage() {
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label}>Stock</label>
-            <input
+            <label htmlFor="admin-stock" className={styles.label}>Stock</label>
+            <TextField
+              id="admin-stock"
               type="number"
               className={styles.input}
               value={form.stock}
@@ -401,13 +408,13 @@ export default function AdminPCComponentsPage() {
                   marginBottom: "var(--space-2)",
                 }}
               >
-                <input
+                <TextField
                   className={styles.input}
                   placeholder="Spec name"
                   value={spec.key}
                   onChange={(e) => updateSpec(i, "key", e.target.value)}
                 />
-                <input
+                <TextField
                   className={styles.input}
                   placeholder="Value"
                   value={spec.value}

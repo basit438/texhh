@@ -1,5 +1,7 @@
 "use client";
 
+import StatusNotice from "@/components/ui/StatusNotice";
+
 import React, { useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -19,15 +21,19 @@ export default function EditProductPage({ params }: PageProps) {
   const { showToast } = useToast();
   const [product, setProduct] = useState<IProduct | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     apiFetch(`/api/products/${id}`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) setProduct(data.data);
+      .then(res => {
+        if (!res.ok && res.status !== 404) throw new Error("Request failed");
+        return res.json();
       })
-      .catch(() => {})
+      .then((data) => {
+        if (data.success && data.data) setProduct(data.data);
+      })
+      .catch(() => setLoadFailed(true))
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -63,6 +69,14 @@ export default function EditProductPage({ params }: PageProps) {
       setSubmitting(false);
     }
   };
+
+  if (loadFailed) {
+    return (
+      <StatusNotice variant="error" action={{ label: "Try again", onClick: () => window.location.reload() }}>
+        Could not load product. Check your connection and try again.
+      </StatusNotice>
+    );
+  }
 
   if (loading) {
     return <div className={styles.loading}>Loading product…</div>;

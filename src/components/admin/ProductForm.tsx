@@ -1,6 +1,11 @@
 'use client';
 
+import { TextField, TextArea } from "@/components/ui/Fields";
+
+import Select from "@/components/ui/Select";
+
 import React, { useState, useEffect } from 'react';
+import StatusNotice from "@/components/ui/StatusNotice";
 import ImageUploader from './ImageUploader';
 import { apiFetch } from '@/lib/api';
 import styles from './ProductForm.module.css';
@@ -51,6 +56,8 @@ export default function ProductForm({ initialData, onSubmit, isSubmitting = fals
   });
 
   const [tagInput, setTagInput] = useState('');
+  const [categoryFailed, setCategoryFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [categories, setCategories] = useState<ICategory[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -58,10 +65,12 @@ export default function ProductForm({ initialData, onSubmit, isSubmitting = fals
     apiFetch('/api/categories')
       .then((res) => res.json())
       .then((data) => {
-        if (data.data) setCategories(data.data);
+        if (!Array.isArray(data.data)) throw new Error("Categories unavailable");
+        setCategories(data.data);
+        setCategoryFailed(false);
       })
-      .catch(() => {});
-  }, []);
+      .catch(() => setCategoryFailed(true));
+  }, [attempt]);
 
   useEffect(() => {
     if (initialData) {
@@ -134,7 +143,7 @@ export default function ProductForm({ initialData, onSubmit, isSubmitting = fals
   const validate = (): boolean => {
     const errs: Record<string, string> = {};
     if (!form.name.trim()) errs.name = 'Product name is required';
-    if (form.name.trim().length < 2) errs.name = 'Name must be at least 2 characters';
+    else if (form.name.trim().length < 2) errs.name = 'Name must be at least 2 characters';
     if (!form.slug.trim()) errs.slug = 'Slug is required';
     if (!form.brand.trim()) errs.brand = 'Brand is required';
     if (form.price === '' || form.price <= 0) errs.price = 'Valid price is required';
@@ -142,7 +151,7 @@ export default function ProductForm({ initialData, onSubmit, isSubmitting = fals
       errs.comparePrice = 'Compare price should be higher than the price';
     }
     if (!form.category) errs.category = 'Category is required';
-    if (form.stock === '' || form.stock < 0) errs.stock = 'Valid stock is required';
+    if (form.stock === '' || !Number.isInteger(form.stock) || form.stock < 0) errs.stock = 'Enter a whole number of units, zero or more.';
     if (form.shortDescription.trim() && form.shortDescription.trim().length < 5) {
       errs.shortDescription = 'Short description must be at least 5 characters';
     }
@@ -155,7 +164,11 @@ export default function ProductForm({ initialData, onSubmit, isSubmitting = fals
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (!validate()) {
+      const form = e.currentTarget;
+      requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      return;
+    }
     await onSubmit(form);
   };
 
@@ -166,76 +179,70 @@ export default function ProductForm({ initialData, onSubmit, isSubmitting = fals
         <div className={styles.sectionTitle}>Basic Information</div>
         <div className={styles.grid}>
           <div className={`${styles.field} ${styles.gridFull}`}>
-            <label className={styles.label}>
+            <label htmlFor="product-name" className={styles.label}>
               Product Name <span className={styles.required}>*</span>
             </label>
-            <input
+            <TextField
               type="text"
-              name="name"
+              name="name" id="product-name"
               value={form.name}
               onChange={handleChange}
-              className={`${styles.input} ${errors.name ? styles.inputError : ''}`}
+              className={styles.input} error={errors.name}
               placeholder="Enter product name"
             />
-            {errors.name && <span className={styles.errorText}>{errors.name}</span>}
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label}>
+            <label htmlFor="product-slug" className={styles.label}>
               Slug <span className={styles.required}>*</span>
             </label>
-            <input
+            <TextField
               type="text"
-              name="slug"
+              name="slug" id="product-slug"
               value={form.slug}
               onChange={handleChange}
-              className={`${styles.input} ${errors.slug ? styles.inputError : ''}`}
+              className={styles.input} error={errors.slug}
               placeholder="product-slug"
             />
-            {errors.slug && <span className={styles.errorText}>{errors.slug}</span>}
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label}>
+            <label htmlFor="product-brand" className={styles.label}>
               Brand <span className={styles.required}>*</span>
             </label>
-            <input
+            <TextField
               type="text"
-              name="brand"
+              name="brand" id="product-brand"
               value={form.brand}
               onChange={handleChange}
-              className={`${styles.input} ${errors.brand ? styles.inputError : ''}`}
+              className={styles.input} error={errors.brand}
               placeholder="Brand name"
             />
-            {errors.brand && <span className={styles.errorText}>{errors.brand}</span>}
           </div>
 
           <div className={`${styles.field} ${styles.gridFull}`}>
-            <label className={styles.label}>Short Description</label>
-            <input
+            <label htmlFor="product-shortDescription" className={styles.label}>Short Description</label>
+            <TextField
               type="text"
-              name="shortDescription"
+              name="shortDescription" id="product-shortDescription"
               value={form.shortDescription}
               onChange={handleChange}
-              className={`${styles.input} ${errors.shortDescription ? styles.inputError : ''}`}
+              className={styles.input} error={errors.shortDescription}
               placeholder="Brief product description (5+ characters, or leave blank)"
             />
-            {errors.shortDescription && (
-              <span className={styles.errorText}>{errors.shortDescription}</span>
-            )}
           </div>
 
           <div className={`${styles.field} ${styles.gridFull}`}>
-            <label className={styles.label}>Full Description</label>
-            <textarea
-              name="description"
+            <label htmlFor="product-description" className={styles.label}>Full Description</label>
+            <TextArea
+              name="description" id="product-description" aria-invalid={!!errors.description} aria-describedby={errors.description ? 'description-error' : undefined}
               value={form.description}
               onChange={handleChange}
               className={`${styles.textarea} ${errors.description ? styles.inputError : ''}`}
               placeholder="Detailed product description (10+ characters, or leave blank)"
             />
             {errors.description && (
-              <span className={styles.errorText}>{errors.description}</span>
+              <span id="description-error" className={styles.errorText}>{errors.description}</span>
             )}
           </div>
         </div>
@@ -246,73 +253,74 @@ export default function ProductForm({ initialData, onSubmit, isSubmitting = fals
         <div className={styles.sectionTitle}>Pricing & Inventory</div>
         <div className={styles.grid}>
           <div className={styles.field}>
-            <label className={styles.label}>
+            <label htmlFor="product-price" className={styles.label}>
               Price (₹) <span className={styles.required}>*</span>
             </label>
-            <input
+            <TextField
               type="number"
-              name="price"
+              name="price" id="product-price"
               value={form.price}
               onChange={handleNumberChange}
-              className={`${styles.input} ${errors.price ? styles.inputError : ''}`}
+              className={styles.input} error={errors.price}
               placeholder="0.00"
               min="0"
               step="0.01"
             />
-            {errors.price && <span className={styles.errorText}>{errors.price}</span>}
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label}>Compare Price (₹)</label>
-            <input
+            <label htmlFor="product-comparePrice" className={styles.label}>Compare Price (₹)</label>
+            <TextField
               type="number"
-              name="comparePrice"
+              name="comparePrice" id="product-comparePrice"
               value={form.comparePrice}
               onChange={handleNumberChange}
-              className={`${styles.input} ${errors.comparePrice ? styles.inputError : ''}`}
+              className={styles.input} error={errors.comparePrice}
               placeholder="0"
               min="0"
               step="1"
             />
-            {errors.comparePrice && (
-              <span className={styles.errorText}>{errors.comparePrice}</span>
-            )}
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label}>
+            <label htmlFor="product-stock" className={styles.label}>
               Stock <span className={styles.required}>*</span>
             </label>
-            <input
+            <TextField
               type="number"
-              name="stock"
+              name="stock" id="product-stock"
               value={form.stock}
               onChange={handleNumberChange}
-              className={`${styles.input} ${errors.stock ? styles.inputError : ''}`}
+              className={styles.input} error={errors.stock}
               placeholder="0"
               min="0"
             />
-            {errors.stock && <span className={styles.errorText}>{errors.stock}</span>}
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label}>
+            <label htmlFor="product-category" className={styles.label}>
               Category <span className={styles.required}>*</span>
             </label>
-            <select
+            <Select
+              disabled={categoryFailed}
               name="category"
               value={form.category}
-              onChange={handleChange}
-              className={`${styles.select} ${errors.category ? styles.inputError : ''}`}
-            >
-              <option value="">Select category</option>
-              {categories.map((cat) => (
-                <option key={cat._id} value={cat._id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
-            {errors.category && <span className={styles.errorText}>{errors.category}</span>}
+              id="product-category" aria-label="Category" error={errors.category}
+              onValueChange={category => {
+                setForm(prev => ({ ...prev, category }));
+                setErrors(prev => ({ ...prev, category: "" }));
+              }}
+              options={[
+                { value: "", label: "Select category" },
+                ...categories.map(c => ({ value: c._id, label: c.name })),
+              ]}
+            />
+            {categoryFailed && (
+              <StatusNotice variant="error" action={{ label: "Retry", onClick: () => setAttempt(n => n + 1) }}>
+                Could not load categories.
+              </StatusNotice>
+            )}
+            {errors.category && <span id="product-category-error" className={styles.errorText}>{errors.category}</span>}
           </div>
         </div>
 
@@ -332,14 +340,14 @@ export default function ProductForm({ initialData, onSubmit, isSubmitting = fals
         <div className={styles.sectionTitle}>Specifications</div>
         {form.specifications.map((spec, i) => (
           <div key={i} className={styles.specRow}>
-            <input
+            <TextField
               type="text"
               value={spec.key}
               onChange={(e) => updateSpec(i, 'key', e.target.value)}
               className={`${styles.input} ${styles.specInput}`}
               placeholder="Specification name"
             />
-            <input
+            <TextField
               type="text"
               value={spec.value}
               onChange={(e) => updateSpec(i, 'value', e.target.value)}
@@ -360,7 +368,7 @@ export default function ProductForm({ initialData, onSubmit, isSubmitting = fals
       <div className={styles.section}>
         <div className={styles.sectionTitle}>Tags</div>
         <div className={styles.field}>
-          <input
+          <TextField
             type="text"
             value={tagInput}
             onChange={(e) => setTagInput(e.target.value)}

@@ -1,150 +1,26 @@
-.toastContainer {
-  position: fixed;
-  top: var(--space-6);
-  right: var(--space-6);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  z-index: var(--z-toast);
-  pointer-events: none;
+.toast[data-sonner-toast][data-styled="true"] {
+  padding: 16px 48px 16px 18px;
+  gap: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--color-border-light);
+  box-shadow: 0 8px 32px #13162018, 0 2px 6px #13162009;
+  font: 500 15px/1.45 var(--font-body);
+  overflow-wrap: anywhere;
 }
-
-:global(body):has(:global(#main-header)) .toastContainer {
-  top: var(--sticky-offset);
-}
-
-.toast {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
-  border-left: 4px solid transparent;
-  min-width: 300px;
-  max-width: 420px;
-  pointer-events: auto;
-  animation: toastSlideIn var(--transition-base) ease forwards;
-}
-
-.toastExiting {
-  animation: toastSlideOut var(--transition-fast) ease forwards;
-}
-
-.success {
-  border-left-color: var(--color-success);
-}
-
-.error {
-  border-left-color: var(--color-error);
-}
-
-.warning {
-  border-left-color: #d97706;
-}
-
-.info {
-  border-left-color: var(--color-accent);
-}
-
-.icon {
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.successIcon {
-  color: var(--color-success);
-}
-
-.errorIcon {
-  color: var(--color-error);
-}
-
-.warningIcon {
-  color: #d97706;
-}
-
-.infoIcon {
-  color: var(--color-accent);
-}
-
-.message {
-  flex: 1;
-  font-size: var(--text-sm);
-  color: var(--color-text);
-  line-height: 1.4;
-}
-
-.closeBtn {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-sm);
-  color: var(--color-text-muted);
-  transition: color var(--transition-fast), background-color var(--transition-fast);
-  cursor: pointer;
-  background: none;
+.toast[data-type="success"] .icon { color: var(--color-success); }
+.toast[data-type="error"] .icon { color: var(--color-error); }
+.toast[data-type="warning"] .icon { color: var(--color-warning); }
+.toast[data-type="info"] .icon { color: var(--color-accent); }
+.toast[data-sonner-toast] .close[data-close-button] {
+  inset: 50% 2px auto auto;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
   border: none;
-  font-size: var(--text-lg);
+  background: transparent;
 }
-
-.closeBtn:hover {
-  background-color: var(--color-bg-soft);
-  color: var(--color-text);
-}
-
-.closeBtn:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
-}
-
-@keyframes toastSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes toastSlideOut {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-}
-
-@media (max-width: 480px) {
-  .toastContainer {
-    top: var(--space-4);
-    right: var(--space-4);
-    left: var(--space-4);
-  }
-
-  .toast {
-    min-width: unset;
-    max-width: unset;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .toast,
-  .toastExiting {
-    animation: none;
+@media (max-width: 1024px) {
+  :global(body:has([data-mobile-action-bar])) .toaster[data-y-position="bottom"] {
+    bottom: calc(96px + env(safe-area-inset-bottom));
   }
 }

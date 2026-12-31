@@ -72,6 +72,7 @@
   border-radius: 50%;
   background: #f46a1d;
 }
+.caption[data-selected="true"] strong::before { background: #3985e6; }
 @media (max-width: 900px) {
   .studio { position: relative; top: auto; height: clamp(324px, 76vw, 480px); }
 }

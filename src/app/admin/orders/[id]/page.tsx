@@ -1,5 +1,14 @@
 "use client";
 
+import StatusNotice from "@/components/ui/StatusNotice";
+
+import { TextField } from "@/components/ui/Fields";
+
+import DateField from "@/components/ui/DateField";
+import ConfirmAction from "@/components/ui/ConfirmAction";
+
+import Select from "@/components/ui/Select";
+
 import React, { useEffect, useState, use } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -51,6 +60,8 @@ export default function AdminOrderDetailPage({ params }: PageProps) {
   const { id } = use(params);
   const [order, setOrder] = useState<(IOrder & { user: IUser }) | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [updating, setUpdating] = useState(false);
   const { showToast } = useToast();
 
@@ -71,11 +82,14 @@ export default function AdminOrderDetailPage({ params }: PageProps) {
 
   useEffect(() => {
     apiFetch(`/api/orders/${id}`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) hydrate(data.data);
+      .then(res => {
+        if (!res.ok && res.status !== 404) throw new Error("Request failed");
+        return res.json();
       })
-      .catch(() => {})
+      .then((data) => {
+        if (data.success && data.data) hydrate(data.data);
+      })
+      .catch(() => setLoadFailed(true))
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -84,9 +98,6 @@ export default function AdminOrderDetailPage({ params }: PageProps) {
     value: string
   ) => {
     if (!order) return;
-    if (value === "refunded" && !window.confirm("Issue a refund? Razorpay payments will be refunded to the original payment method.")) {
-      return;
-    }
     setUpdating(true);
     try {
       const res = await apiFetch(`/api/orders/${id}`, {
@@ -138,6 +149,14 @@ export default function AdminOrderDetailPage({ params }: PageProps) {
     }
   };
 
+  if (loadFailed) {
+    return (
+      <StatusNotice variant="error" action={{ label: "Try again", onClick: () => window.location.reload() }}>
+        Could not load order. Check your connection and try again.
+      </StatusNotice>
+    );
+  }
+
   if (loading) return <div className={styles.loading}>Loading order…</div>;
   if (!order)
     return (
@@ -151,6 +170,11 @@ export default function AdminOrderDetailPage({ params }: PageProps) {
 
   return (
     <>
+      {confirming && (
+        <ConfirmAction title="Issue a refund?" action="Issue refund"
+          description="Razorpay payments will be refunded to the original payment method."
+          onDismiss={() => setConfirming(false)} onConfirm={() => updateField("paymentStatus", "refunded")} />
+      )}
       <header className={styles.pageHeader}>
         <div>
           <div className={styles.pageHeaderEyebrowRow}>
@@ -253,23 +277,19 @@ export default function AdminOrderDetailPage({ params }: PageProps) {
           <div className={styles.section} style={{ margin: 0 }}>
             <h2 className={styles.sectionTitle}>Delivery & Tracking</h2>
             <div className={styles.field}>
-              <label className={styles.label}>Delivery Status</label>
-              <select
-                className={styles.input}
-                value={status}
-                onChange={(e) => setStatus(e.target.value as IOrder["status"])}
+              <label htmlFor="admin-delivery-status" className={styles.label}>Delivery Status</label>
+              <Select
+                id="admin-delivery-status"
+                aria-label="Delivery status" value={status}
+                onValueChange={value => setStatus(value as IOrder["status"])}
                 disabled={updating}
-              >
-                {STATUS_OPTIONS.map((s) => (
-                  <option key={s} value={s}>
-                    {s.charAt(0).toUpperCase() + s.slice(1)}
-                  </option>
-                ))}
-              </select>
+                options={STATUS_OPTIONS.map(value => ({ value, label: value.charAt(0).toUpperCase() + value.slice(1) }))}
+              />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Carrier</label>
-              <input
+              <label htmlFor="admin-carrier" className={styles.label}>Carrier</label>
+              <TextField
+                id="admin-carrier"
                 className={styles.input}
                 value={carrier}
                 onChange={(e) => setCarrier(e.target.value)}
@@ -278,8 +298,9 @@ export default function AdminOrderDetailPage({ params }: PageProps) {
               />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Tracking Number</label>
-              <input
+              <label htmlFor="admin-tracking-number" className={styles.label}>Tracking Number</label>
+              <TextField
+                id="admin-tracking-number"
                 className={styles.input}
                 value={trackingNumber}
                 onChange={(e) => setTrackingNumber(e.target.value)}
@@ -288,18 +309,14 @@ export default function AdminOrderDetailPage({ params }: PageProps) {
               />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Estimated Delivery</label>
-              <input
-                type="date"
-                className={styles.input}
-                value={estimatedDelivery}
-                onChange={(e) => setEstimatedDelivery(e.target.value)}
-                disabled={updating}
-              />
+              <label htmlFor="estimated-delivery" className={styles.label}>Estimated Delivery</label>
+              <DateField id="estimated-delivery" value={estimatedDelivery}
+                onChange={setEstimatedDelivery} disabled={updating} />
             </div>
             <div className={styles.field}>
-              <label className={styles.label}>Update note (optional)</label>
-              <input
+              <label htmlFor="admin-update-note-optional" className={styles.label}>Update note (optional)</label>
+              <TextField
+                id="admin-update-note-optional"
                 className={styles.input}
                 value={statusNote}
                 onChange={(e) => setStatusNote(e.target.value)}
@@ -320,19 +337,14 @@ export default function AdminOrderDetailPage({ params }: PageProps) {
           <div className={styles.section} style={{ margin: 0 }}>
             <h2 className={styles.sectionTitle}>Payment</h2>
             <div className={styles.field}>
-              <label className={styles.label}>Payment Status</label>
-              <select
-                className={styles.input}
-                value={order.paymentStatus}
-                onChange={(e) => updateField("paymentStatus", e.target.value)}
+              <label htmlFor="admin-payment-status" className={styles.label}>Payment Status</label>
+              <Select
+                id="admin-payment-status"
+                aria-label="Payment status" value={order.paymentStatus}
+                onValueChange={value => value === "refunded" ? setConfirming(true) : updateField("paymentStatus", value)}
                 disabled={updating}
-              >
-                {PAYMENT_OPTIONS.map((s) => (
-                  <option key={s} value={s}>
-                    {s.charAt(0).toUpperCase() + s.slice(1)}
-                  </option>
-                ))}
-              </select>
+                options={PAYMENT_OPTIONS.map(value => ({ value, label: value.charAt(0).toUpperCase() + value.slice(1) }))}
+              />
             </div>
           </div>
 

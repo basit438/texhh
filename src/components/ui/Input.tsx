@@ -26,7 +26,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     },
     ref
   ) => {
-    const inputId = id || label?.toLowerCase().replace(/\s+/g, "-");
+    const generatedId = React.useId();
+    const inputId = id ?? generatedId;
     const errorId = inputId ? `${inputId}-error` : undefined;
     const isPassword = type === "password";
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);

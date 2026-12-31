@@ -212,6 +212,44 @@ input, textarea, select {
   color: var(--color-text);
 }
 
+input:is([type="checkbox"], [type="radio"]) {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1px solid var(--color-text-muted);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: background-color .16s, border-color .16s;
+}
+input[type="radio"] { border-radius: 50%; }
+input:is([type="checkbox"], [type="radio"]):checked {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+}
+input[type="checkbox"]:checked::after {
+  content: "";
+  width: 5px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+input[type="radio"]:checked::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: white;
+}
+input:is([type="checkbox"], [type="radio"]):disabled { cursor: not-allowed; opacity: .55; }
+@media (forced-colors: active) {
+  input:is([type="checkbox"], [type="radio"]) { appearance: auto; }
+}
+
 ul, ol {
   list-style: none;
 }
