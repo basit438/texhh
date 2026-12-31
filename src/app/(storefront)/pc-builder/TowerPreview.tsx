@@ -18,6 +18,7 @@ export default function TowerPreview({ step, build, onPick }: Props) {
   const [exploded, setExploded] = useState(false);
   const [state, setState] = useState<"loading" | "ready" | "fallback">("loading");
   const select = useEffectEvent(onPick);
+  const part = build[step];
 
   useEffect(() => {
     const el = canvas.current!;
@@ -85,9 +86,9 @@ export default function TowerPreview({ step, build, onPick }: Props) {
             </button>
             <button type="button" onClick={() => { tower.current?.reset(); setExploded(false); }}>Reset view</button>
           </div>
-          <div className={styles.caption}>
-            <span>Illustration · Drag to rotate</span>
-            <strong title={build[step]?.name}>{build[step]?.name ?? step}</strong>
+          <div className={styles.caption} data-selected={!!part} role="status">
+            <span>{part ? `${step} selected` : "Illustration · Drag to rotate"}</span>
+            <strong title={part?.name}>{part?.name ?? step}</strong>
           </div>
         </>
       ) : (

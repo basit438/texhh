@@ -1,5 +1,7 @@
 "use client";
 
+import { TextField, TextArea } from "@/components/ui/Fields";
+
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -102,6 +104,9 @@ export default function CheckoutPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
+  useEffect(() => {
+    if (formError) document.getElementById("order-error")?.focus();
+  }, [formError]);
   const [priceNoticeSeen, setPriceNoticeSeen] = useState(false);
 
   useEffect(() => {
@@ -143,13 +148,13 @@ export default function CheckoutPage() {
       errs.zipCode = "Enter a valid 6-digit Indian PIN code";
     }
     const phoneClean = shipping.phone.replace(/\D/g, "");
-    if (!phoneClean || phoneClean.length < 10) {
+    if (!/^(?:91)?\d{10}$/.test(phoneClean) || /[^\d+()\s-]/.test(shipping.phone)) {
       errs.phone = "Valid 10-digit mobile number required";
     }
     setErrors(errs);
     const ok = Object.keys(errs).length === 0;
     if (!ok) {
-      showToast("Please complete all highlighted delivery details.", "warning");
+      requestAnimationFrame(() => document.getElementById("input-" + Object.keys(errs)[0])?.focus());
     }
     return ok;
   };
@@ -371,7 +376,7 @@ export default function CheckoutPage() {
         </header>
 
         {formError && (
-          <div className={styles.noticeWrap}>
+          <div className={styles.noticeWrap} tabIndex={-1} id="order-error">
             <StatusNotice variant="error" title="Action required">
               {formError}
             </StatusNotice>
@@ -407,109 +412,91 @@ export default function CheckoutPage() {
                     <label htmlFor="input-fullName" className={styles.label}>
                       Full name *
                     </label>
-                    <input
+                    <TextField
                       id="input-fullName"
                       name="fullName"
                       value={shipping.fullName}
                       onChange={handleChange}
-                      className={`${styles.input} ${errors.fullName ? styles.inputError : ""}`}
+                      className={styles.input} error={errors.fullName}
                       placeholder="Full name"
                       required
                     />
-                    {errors.fullName && (
-                      <span className={styles.fieldError}>{errors.fullName}</span>
-                    )}
                   </div>
 
                   <div className={`${styles.field} ${styles.fullWidth}`}>
                     <label htmlFor="input-street" className={styles.label}>
                       Street address *
                     </label>
-                    <input
+                    <TextField
                       id="input-street"
                       name="street"
                       value={shipping.street}
                       onChange={handleChange}
-                      className={`${styles.input} ${errors.street ? styles.inputError : ""}`}
+                      className={styles.input} error={errors.street}
                       placeholder="Street, building, apartment"
                       required
                     />
-                    {errors.street && (
-                      <span className={styles.fieldError}>{errors.street}</span>
-                    )}
                   </div>
 
                   <div className={styles.field}>
                     <label htmlFor="input-city" className={styles.label}>
                       City *
                     </label>
-                    <input
+                    <TextField
                       id="input-city"
                       name="city"
                       value={shipping.city}
                       onChange={handleChange}
-                      className={`${styles.input} ${errors.city ? styles.inputError : ""}`}
+                      className={styles.input} error={errors.city}
                       placeholder="City"
                       required
                     />
-                    {errors.city && (
-                      <span className={styles.fieldError}>{errors.city}</span>
-                    )}
                   </div>
 
                   <div className={styles.field}>
                     <label htmlFor="input-state" className={styles.label}>
                       State *
                     </label>
-                    <input
+                    <TextField
                       id="input-state"
                       name="state"
                       value={shipping.state}
                       onChange={handleChange}
-                      className={`${styles.input} ${errors.state ? styles.inputError : ""}`}
+                      className={styles.input} error={errors.state}
                       placeholder="State"
                       required
                     />
-                    {errors.state && (
-                      <span className={styles.fieldError}>{errors.state}</span>
-                    )}
                   </div>
 
                   <div className={styles.field}>
                     <label htmlFor="input-zipCode" className={styles.label}>
                       PIN code *
                     </label>
-                    <input
+                    <TextField
                       id="input-zipCode"
-                      name="zipCode"
+                      name="zipCode" inputMode="numeric" autoComplete="postal-code"
                       value={shipping.zipCode}
                       onChange={handleChange}
-                      className={`${styles.input} ${errors.zipCode ? styles.inputError : ""}`}
+                      className={styles.input} error={errors.zipCode}
                       placeholder="6-digit PIN"
                       required
                     />
-                    {errors.zipCode && (
-                      <span className={styles.fieldError}>{errors.zipCode}</span>
-                    )}
                   </div>
 
                   <div className={styles.field}>
                     <label htmlFor="input-phone" className={styles.label}>
                       Mobile number *
                     </label>
-                    <input
+                    <TextField
                       id="input-phone"
                       name="phone"
                       type="tel"
                       value={shipping.phone}
                       onChange={handleChange}
-                      className={`${styles.input} ${errors.phone ? styles.inputError : ""}`}
+                      className={styles.input} error={errors.phone}
                       placeholder="10-digit mobile number"
                       required
                     />
-                    {errors.phone && (
-                      <span className={styles.fieldError}>{errors.phone}</span>
-                    )}
                   </div>
                 </div>
 
@@ -605,7 +592,7 @@ export default function CheckoutPage() {
                   <label htmlFor="input-notes" className={styles.label}>
                     Delivery notes (optional)
                   </label>
-                  <textarea
+                  <TextArea
                     id="input-notes"
                     className={styles.textarea}
                     placeholder="Landmark or preferred delivery time"

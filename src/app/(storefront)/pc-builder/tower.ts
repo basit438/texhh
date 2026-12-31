@@ -239,7 +239,7 @@ export function createTower(canvas: HTMLCanvasElement, onPick: (key: Slot) => vo
     for (const slot of slots) {
       const group = groups[slot];
       focus.set(...offsets[slot]).multiplyScalar(spread);
-      if (slot === active && slot !== "Case") focus.z += .2;
+      if (slot === active && !installed.has(slot) && slot !== "Case") focus.z += .2;
       group.position.lerp(focus,speed);
       moving ||= group.position.distanceToSquared(focus) > .00001;
     }
@@ -282,8 +282,12 @@ export function createTower(canvas: HTMLCanvasElement, onPick: (key: Slot) => vo
       for (const [id, mat] of materials) {
         const [slot, hex] = id.split("#");
         mat.color.set("#" + hex);
-        if (slot === step) mat.color.lerp(new T.Color("#ff670e"), .52);
-        else if (build[slot]) mat.color.lerp(new T.Color("#91b9eb"), .3);
+        if (build[slot]) {
+          const current = slot === step;
+          mat.color.lerp(new T.Color(current ? "#3985e6" : "#91b9eb"), current ? .65 : .3);
+        } else if (slot === step) {
+          mat.color.lerp(new T.Color("#ff670e"), .52);
+        }
       }
       request();
     },

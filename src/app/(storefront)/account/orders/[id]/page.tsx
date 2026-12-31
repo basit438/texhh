@@ -1,5 +1,9 @@
 "use client";
 
+import StatusNotice from "@/components/ui/StatusNotice";
+import { useToast } from "@/components/ui/Toast";
+import ConfirmAction from "@/components/ui/ConfirmAction";
+
 import React, { useEffect, useState, use } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -35,18 +39,24 @@ const STATUS_VARIANT: Record<
 
 export default function OrderDetailPage({ params }: PageProps) {
   const { id } = use(params);
+  const { showToast } = useToast();
+  const [failed, setFailed] = useState(false);
   const [order, setOrder] = useState<IOrder | null>(null);
   const [loading, setLoading] = useState(true);
+  const [confirming, setConfirming] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState("");
 
   useEffect(() => {
     apiFetch(`/api/orders/${id}`)
-      .then((res) => res.json())
+      .then(res => {
+        if (!res.ok && res.status !== 404) throw new Error("Order unavailable");
+        return res.json();
+      })
       .then((data) => {
         if (data.success) setOrder(data.data);
       })
-      .catch(() => {})
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -54,6 +64,16 @@ export default function OrderDetailPage({ params }: PageProps) {
     return (
       <div className="container">
         <LoadingState label="Opening your order" detail="Fetching your order timeline and items." />
+      </div>
+    );
+  }
+
+  if (failed) {
+    return (
+      <div className="container">
+        <StatusNotice variant="error" action={{ label: "Try again", onClick: () => window.location.reload() }}>
+          Could not load your order. Check your connection and try again.
+        </StatusNotice>
       </div>
     );
   }
@@ -93,9 +113,6 @@ export default function OrderDetailPage({ params }: PageProps) {
   const canCancel = order.status === "pending" || order.status === "processing";
 
   const cancelOrder = async () => {
-    if (!window.confirm("Cancel this order? Any paid online amount will be refunded to the original payment method.")) {
-      return;
-    }
 
     setCancelling(true);
     setCancelError("");
@@ -111,7 +128,8 @@ export default function OrderDetailPage({ params }: PageProps) {
         return;
       }
       setOrder(data.data);
-      if (data.warning) setCancelError(data.warning);
+      if (data.warning) showToast(data.warning, "warning");
+      else showToast("Order cancelled", "success");
     } catch {
       setCancelError("Could not cancel this order. Please contact support.");
     } finally {
@@ -121,6 +139,11 @@ export default function OrderDetailPage({ params }: PageProps) {
 
   return (
     <div className={styles.page}>
+      {confirming && (
+        <ConfirmAction title="Cancel this order?" action="Cancel order"
+          description="Any paid online amount will be refunded to the original payment method."
+          onDismiss={() => setConfirming(false)} onConfirm={cancelOrder} />
+      )}
       <div className="container">
         <Link href="/account" className={styles.back}>
           Back to account
@@ -324,8 +347,8 @@ export default function OrderDetailPage({ params }: PageProps) {
                 <p className={styles.cancelCopy}>
                   This order has not been dispatched. Cancel now and any paid online amount will be refunded to the original payment method.
                 </p>
-                {cancelError && <p className={styles.cancelError}>{cancelError}</p>}
-                <button className={styles.cancelButton} onClick={cancelOrder} disabled={cancelling}>
+                {cancelError && <StatusNotice variant="error">{cancelError}</StatusNotice>}
+                <button className={styles.cancelButton} onClick={() => setConfirming(true)} disabled={cancelling}>
                   {cancelling ? "Cancelling…" : "Cancel order"}
                 </button>
               </div>

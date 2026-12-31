@@ -1,5 +1,7 @@
 "use client";
 
+import Select from "@/components/ui/Select";
+
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCartStore } from "@/store/cartStore";
@@ -253,13 +255,15 @@ export default function PCBuilderPage() {
           <section aria-labelledby="picker-heading">
             <div className={styles.stepHeader}>
               <h2 id="picker-heading">{STEP_NAMES[currentStep]}</h2>
-              <select name="sort" value={sort}
-                onChange={event => setSort(event.target.value as typeof sort)}
-                aria-label={`Sort ${currentStep} components`}>
-                <option value="price-asc">Price: low first</option>
-                <option value="price-desc">Price: high first</option>
-                <option value="name">Name: A to Z</option>
-              </select>
+              <Select compact name="sort" value={sort}
+                onValueChange={value => setSort(value as typeof sort)}
+                aria-label={`Sort ${currentStep} components`}
+                options={[
+                  { value: "price-asc", label: "Price: low first" },
+                  { value: "price-desc", label: "Price: high first" },
+                  { value: "name", label: "Name: A to Z" },
+                ]}
+              />
             </div>
             {!buildSheetOpen && feedback}
             {loading ? (

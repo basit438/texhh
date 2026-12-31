@@ -1,5 +1,9 @@
 "use client";
 
+import { TextField } from "@/components/ui/Fields";
+
+import Select from "@/components/ui/Select";
+
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -57,7 +61,8 @@ export function ProductGridLoading() {
   );
 }
 
-function FilterControls({ filters, categories, onApply }: {
+function FilterControls({ filters, categories, retryCategories, onApply }: {
+  retryCategories?: () => void;
   filters: Filters;
   categories: ICategory[] | null;
   onApply: (changes: Filters) => void;
@@ -95,21 +100,25 @@ function FilterControls({ filters, categories, onApply }: {
           }}>
             <div className={styles.fields}>
               <h2>Filters</h2>
-              <label className={styles.field}>
-                Category
-                <select
-                  name="category"
-                  disabled={!categories}
+              <div className={styles.field}>
+                <label htmlFor="category-filter">Category</label>
+                <Select
+                  name="category" id="category-filter"
+                  disabled={!categories || !!retryCategories}
                   value={selected?.slug || draft.category}
-                  onChange={event => setDraft({ ...draft, category: event.target.value })}
-                >
-                  <option value="">{categories ? "All categories" : "Loading categories…"}</option>
-                  {draft.category && !selected && <option value={draft.category}>{draft.category}</option>}
-                  {categories?.map(category => (
-                    <option key={category._id} value={category.slug}>{category.name}</option>
-                  ))}
-                </select>
-              </label>
+                  onValueChange={value => setDraft({ ...draft, category: value })}
+                  options={[
+                    { value: "", label: categories ? "All categories" : "Loading categories…" },
+                    ...(draft.category && !selected ? [{ value: draft.category, label: draft.category }] : []),
+                    ...(categories ?? []).map(c => ({ value: c.slug, label: c.name })),
+                  ]}
+                />
+              </div>
+              {retryCategories && (
+                <StatusNotice variant="error" action={{ label: "Retry", onClick: retryCategories }}>
+                  Could not load categories. You can still filter by stock or price.
+                </StatusNotice>
+              )}
               <label className={styles.stock}>
                 <input
                   name="inStock"
@@ -122,7 +131,7 @@ function FilterControls({ filters, categories, onApply }: {
               <div className={styles.prices}>
                 <label className={styles.field}>
                   Min price (₹)
-                  <input
+                  <TextField
                     type="number"
                     inputMode="decimal"
                     min="0"
@@ -135,7 +144,7 @@ function FilterControls({ filters, categories, onApply }: {
                 </label>
                 <label className={styles.field}>
                   Max price (₹)
-                  <input
+                  <TextField
                     type="number"
                     inputMode="decimal"
                     min={draft.minPrice || 0}
@@ -175,6 +184,8 @@ export default function ProductsContent() {
   const sort = SORTS.find(([value]) => value === searchParams.get("sort"))?.[0] || "-createdAt";
   const requestedPage = Number(searchParams.get("page"));
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const [categoryFailed, setCategoryFailed] = useState(false);
+  const [categoryAttempt, setCategoryAttempt] = useState(0);
   const [categories, setCategories] = useState<ICategory[] | null>(null);
   const [result, setResult] = useState<{ query: string; response: PaginatedResponse<IProduct> | null }>();
   const [retry, setRetry] = useState(0);
@@ -183,14 +194,16 @@ export default function ProductsContent() {
     let active = true;
     cachedApiRequest<{ data?: ICategory[] }>("/api/categories", {
       ttlMs: 5 * 60_000,
+      force: categoryAttempt > 0,
     }).then((res) => {
       if (!active) return;
+      setCategoryFailed(!res.ok || !Array.isArray(res.value.data));
       setCategories(res.ok && Array.isArray(res.value.data) ? res.value.data : []);
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [categoryAttempt]);
 
   // Only forward storefront filters. The API resolves both category slugs and IDs.
   const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE), sort });
@@ -258,14 +271,17 @@ export default function ProductsContent() {
             {!search && activeCategory?.description && <p className={styles.subtitle}>{activeCategory.description}</p>}
           </div>
           <div className={styles.toolbar}>
-            <FilterControls filters={filters} categories={categories} onApply={update} />
+            <FilterControls filters={filters} categories={categories} onApply={update}
+              retryCategories={categoryFailed ? () => {
+                setCategoryFailed(false);
+                setCategories(null);
+                setCategoryAttempt(n => n + 1);
+              } : undefined} />
             <div className={styles.sort}>
-              <select name="sort" value={sort} onChange={event => update({ sort: event.target.value })} aria-label="Sort products">
-                {SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M3 6l5 5 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <Select compact name="sort" value={sort} onValueChange={value => update({ sort: value })} aria-label="Sort products"
+                options={SORTS.map(([value, label]) => ({ value, label }))}
+              />
+
             </div>
           </div>
         </header>

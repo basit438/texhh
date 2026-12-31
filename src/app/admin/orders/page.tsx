@@ -1,5 +1,9 @@
 "use client";
 
+import { TextField } from "@/components/ui/Fields";
+
+import Select from "@/components/ui/Select";
+
 import React, { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import StatusNotice from "@/components/ui/StatusNotice";
@@ -126,7 +130,7 @@ export default function AdminOrdersPage() {
       </header>
 
       <div className={styles.toolbar}>
-        <input
+        <TextField
           type="search"
           aria-label="Search records"
           placeholder="Search by order number…"
@@ -134,19 +138,19 @@ export default function AdminOrdersPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <select
-          className={styles.filterSelect}
+        <Select
           aria-label="Filter by order status"
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-        >
-          <option value="">All Statuses</option>
-          <option value="pending">Pending</option>
-          <option value="processing">Processing</option>
-          <option value="shipped">Shipped</option>
-          <option value="delivered">Delivered</option>
-          <option value="cancelled">Cancelled</option>
-        </select>
+          onValueChange={value => setStatusFilter(value)}
+          options={[
+            { value: "", label: "All Statuses" },
+            { value: "pending", label: "Pending" },
+            { value: "processing", label: "Processing" },
+            { value: "shipped", label: "Shipped" },
+            { value: "delivered", label: "Delivered" },
+            { value: "cancelled", label: "Cancelled" },
+          ]}
+        />
       </div>
 
       {failed && !loading ? (

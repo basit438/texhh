@@ -1,5 +1,10 @@
 "use client";
 
+import StatusNotice from "@/components/ui/StatusNotice";
+import { TextField } from "@/components/ui/Fields";
+
+import Select from "@/components/ui/Select";
+
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useToast } from "@/components/ui/Toast";
@@ -14,11 +19,6 @@ interface HomeFeatureSettings {
   homeFeatureSelectionConfigured: boolean;
 }
 
-const EMPTY_SETTINGS: HomeFeatureSettings = {
-  heroProductId: null,
-  homeFeaturedProductIds: [],
-  homeFeatureSelectionConfigured: false,
-};
 
 export default function AdminHomepagePage() {
   const [products, setProducts] = useState<IProduct[]>([]);
@@ -26,6 +26,7 @@ export default function AdminHomepagePage() {
   const [editProductIds, setEditProductIds] = useState<string[]>([]);
   const [legacyImported, setLegacyImported] = useState(false);
   const [search, setSearch] = useState("");
+  const [loadFailed, setLoadFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const { showToast } = useToast();
@@ -39,9 +40,10 @@ export default function AdminHomepagePage() {
     ])
       .then(([settingsResponse, productsResponse, legacyResponse]) => {
         if (cancelled) return;
-        const settings = settingsResponse.success
-          ? (settingsResponse.data as HomeFeatureSettings)
-          : EMPTY_SETTINGS;
+        if (!settingsResponse.success || !settingsResponse.data || !Array.isArray(productsResponse.data) || !Array.isArray(legacyResponse.data)) {
+          throw new Error("Incomplete homepage data");
+        }
+        const settings = settingsResponse.data as HomeFeatureSettings;
         const allProducts = (productsResponse.data || []) as IProduct[];
         const legacyProducts = (legacyResponse.data || []) as IProduct[];
 
@@ -55,14 +57,14 @@ export default function AdminHomepagePage() {
           setLegacyImported(legacyProducts.length > 0);
         }
       })
-      .catch(() => showToast("Could not load storefront featured products", "error"))
+      .catch(() => { if (!cancelled) setLoadFailed(true); })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [showToast]);
+  }, []);
 
   const productsById = useMemo(
     () => new Map(products.map((product) => [product._id, product])),
@@ -121,6 +123,14 @@ export default function AdminHomepagePage() {
     }
   };
 
+  if (loadFailed) {
+    return (
+      <StatusNotice variant="error" action={{ label: "Retry", onClick: () => window.location.reload() }}>
+        Could not load homepage settings and products.
+      </StatusNotice>
+    );
+  }
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -171,19 +181,15 @@ export default function AdminHomepagePage() {
               <label htmlFor="hero-select" className={styles.label}>
                 Product
               </label>
-              <select
+              <Select
                 id="hero-select"
-                className={styles.select}
                 value={heroProductId || ""}
-                onChange={(e) => selectHero(e.target.value || null)}
-              >
-                <option value="">Show the store banner</option>
-                {products.map((product) => (
-                  <option key={product._id} value={product._id}>
-                    {product.name} ({product.brand}) — {formatPrice(product.price)}
-                  </option>
-                ))}
-              </select>
+                onValueChange={value => selectHero(value || null)}
+                options={[
+                  { value: "", label: "Show the store banner" },
+                  ...products.map(p => ({ value: p._id, label: `${p.name} (${p.brand}) — ${formatPrice(p.price)}` })),
+                ]}
+              />
             </div>
 
             {heroProduct ? (
@@ -245,7 +251,7 @@ export default function AdminHomepagePage() {
             )}
 
             <div className={styles.catalogueHead}>
-              <input
+              <TextField
                 className={styles.searchInput}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}

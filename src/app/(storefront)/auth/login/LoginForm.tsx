@@ -132,6 +132,8 @@ export default function LoginForm() {
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
+    const form = e.currentTarget;
+    const focusInvalid = () => requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
     e.preventDefault();
     setBanner(null);
 
@@ -140,6 +142,7 @@ export default function LoginForm() {
       if (!validation.ok) {
         const map = fieldErrorsToMap(validation.error);
         setFieldErrors(map);
+        focusInvalid();
         showToast("Please check the highlighted fields.", "warning");
         return;
       }
@@ -189,6 +192,7 @@ export default function LoginForm() {
     if (!validation.ok) {
       const map = fieldErrorsToMap(validation.error);
       setFieldErrors(map);
+      focusInvalid();
       showToast("Please fix the highlighted fields before creating your account.", "warning");
       return;
     }

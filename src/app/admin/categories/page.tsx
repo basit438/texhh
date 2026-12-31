@@ -1,5 +1,7 @@
 "use client";
 
+import { TextField, TextArea } from "@/components/ui/Fields";
+
 import React, { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import StatusNotice from "@/components/ui/StatusNotice";
@@ -224,8 +226,9 @@ export default function AdminCategoriesPage() {
         }
       >
         <div className={styles.field}>
-          <label className={styles.label}>Name</label>
-          <input
+          <label htmlFor="admin-name" className={styles.label}>Name</label>
+          <TextField
+            id="admin-name"
             className={styles.input}
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -233,8 +236,9 @@ export default function AdminCategoriesPage() {
           />
         </div>
         <div className={styles.field}>
-          <label className={styles.label}>Description</label>
-          <textarea
+          <label htmlFor="admin-description" className={styles.label}>Description</label>
+          <TextArea
+            id="admin-description"
             className={styles.textarea}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
